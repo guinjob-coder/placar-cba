@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Placar Torneio Beach Tennis - CBA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cbaBg: '#071626',
+            cbaNavy: '#0a2239',
+            cbaTeal: '#0e7c86',
+            cbaTealLight: '#1aa3ad',
+            cbaYellow: '#f7c927',
+            cbaOrange: '#f28c28'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #103759 0%, #0a2239 55%, #061422 100%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, select, input {
+      touch-action: manipulation;
+    }
+    .score-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+      cursor: pointer;
+    }
+    .score-btn:active {
+      transform: scale(0.92);
+    }
+    @media (min-width: 1024px) {
+      #rankingSticky {
+        position: sticky;
+        top: var(--sticky-top, 112px);
+        align-self: start;
+      }
+    }
+    /* Vídeo PiP visível em 1x1 para o Safari iOS/iPadOS liberar Picture-in-Picture */
+    #pipVideo {
+      position: fixed;
+      bottom: 4px;
+      left: 4px;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* Modo Foco PiP: esconde todo o resto da tela quando a Caixa Flutuante está aberta */
+    body.pip-focus header,
+    body.pip-focus main,
+    body.pip-focus section:first-of-type {
+      display: none !important;
+    }
+    body.pip-focus {
+      background: #040d17 !important;
+      overflow: hidden;
+    }
+    body.pip-focus #floatingOverlay {
+      left: 50% !important;
+      top: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: translate(-50%, -50%);
+      width: min(94vw, 760px) !important;
+    }
+    /* Modo Só Ranking: ideal para Split View no iPad ao lado do YouTube */
+    body.ranking-only main > section:first-child,
+    body.ranking-only > section:first-of-type {
+      display: none !important;
+    }
+    body.ranking-only #rankingSticky {
+      grid-column: 1 / -1 !important;
+      position: static !important;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-40 bg-cbaNavy/95 backdrop-blur border-b-2 border-cbaYellow shadow-xl">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo CBA + Título Fixo -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="logoBtn" type="button" title="Clique para trocar o logo" class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full shrink-0 overflow-hidden border-2 border-cbaYellow/80 bg-cbaNavy shadow-lg cursor-pointer">
+          <img id="customLogoImg" src="" alt="Logo CBA" class="hidden w-full h-full object-cover rounded-full" />
+          <svg id="defaultCbaLogo" viewBox="0 0 200 200" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="topArc" d="M 24,100 A 76,76 0 1,1 176,100" fill="none" />
+              <path id="botArc" d="M 16,100 A 84,84 0 0,0 184,100" fill="none" />
+              <clipPath id="innerClip"><circle cx="100" cy="100" r="56" /></clipPath>
+            </defs>
+            <circle cx="100" cy="100" r="98" fill="#0a2239" />
+            <circle cx="100" cy="100" r="93" fill="none" stroke="#f7c927" stroke-width="3.5" />
+            <circle cx="100" cy="100" r="81" fill="none" stroke="#0e7c86" stroke-width="15" />
+            <circle cx="100" cy="100" r="58" fill="#0a2239" stroke="#f7c927" stroke-width="2.5" />
+            <g clip-path="url(#innerClip)">
+              <rect x="40" y="40" width="120" height="120" fill="#0a2239" />
+              <path d="M 38,98 C 56,74 74,70 90,82 C 106,94 126,96 162,92 L 162,118 L 38,118 Z" fill="#1aa3ad" />
+              <rect x="38" y="108" width="124" height="52" fill="#e5b842" />
+              <polygon points="56,130 144,130 128,112 72,112" fill="#f7c927" stroke="#0a2239" stroke-width="2" />
+              <line x1="100" y1="112" x2="100" y2="130" stroke="#0a2239" stroke-width="2" />
+              <rect x="58" y="92" width="84" height="20" rx="2" fill="rgba(10,34,57,0.25)" stroke="#0a2239" stroke-width="2" />
+              <rect x="114" y="62" width="22" height="26" rx="3" fill="#f28c28" stroke="#0a2239" stroke-width="2" />
+              <circle cx="120" cy="61" r="6" fill="#fff" />
+              <circle cx="127" cy="59" r="7" fill="#fff" />
+              <circle cx="133" cy="62" r="5" fill="#fff" />
+              <rect x="40" y="133" width="120" height="28" fill="#0a2239" />
+              <text x="100" y="146" text-anchor="middle" fill="#f7c927" font-family="Inter, sans-serif" font-weight="900" font-size="10" letter-spacing="1.2">EST. 2023</text>
+            </g>
+            <text fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-size="19" letter-spacing="3.5">
+              <textPath href="#topArc" startOffset="50%" text-anchor="middle">CBA</textPath>
+            </text>
+            <text fill="#f7c927" font-family="Inter, sans-serif" font-weight="800" font-size="10" letter-spacing="0.7">
+              <textPath href="#botArc" startOffset="50%" text-anchor="middle">CLUBE DO BEACH E ÁLCOOL</textPath>
+            </text>
+          </svg>
+        </button>
+        <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+
+        <div class="min-w-0">
+          <h1 class="font-display text-xl sm:text-3xl uppercase tracking-wide text-cbaYellow leading-none truncate">
+            Placar Torneio Beach Tennis - CBA
+          </h1>
+          <div class="flex flex-wrap items-center gap-2 mt-1">
+            <span id="liveBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-bold">
+              🟡 Offline (Local)
+            </span>
+            <span id="headerSubtitle" class="text-xs text-slate-300 font-semibold truncate">
+              1º Torneio Beach Tennis - CBA • Casa do Ale Nunes
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações do Topo -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="pipBtn" type="button" class="px-3 py-2 rounded-xl bg-cbaNavy hover:bg-[#193b59] border border-cbaYellow/70 text-cbaYellow font-extrabold text-xs sm:text-sm cursor-pointer">
+          📺 PiP
+        </button>
+        <button id="toggleRankingOnlyBtn" type="button" class="px-3 py-2 rounded-xl bg-cbaTeal hover:bg-cbaTealLight border border-cbaYellow/70 text-white font-extrabold text-xs sm:text-sm cursor-pointer">
+          📊 Só Ranking
+        </button>
+        <button id="openPrintBtn" type="button" class="px-3 py-2 rounded-xl bg-cbaYellow hover:bg-amber-300 text-cbaNavy font-extrabold text-xs sm:text-sm cursor-pointer">
+          📸 Resumo / Print
+        </button>
+        <button id="openHistoryBtn" type="button" class="px-3 py-2 rounded-xl bg-[#193b59] hover:bg-[#235078] border border-cbaTealLight/40 text-white font-bold text-xs sm:text-sm cursor-pointer">
+          📜 Histórico
+        </button>
+        <button id="openPlayersBtn" type="button" class="px-3 py-2 rounded-xl bg-cbaOrange hover:bg-orange-500 text-white font-bold text-xs sm:text-sm cursor-pointer">
+          👥 Elenco &amp; Sorteio
+        </button>
+        <button id="saveDayBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm cursor-pointer">
+          💾 Salvar Dia
+        </button>
+        <button id="lockBtn" type="button" class="px-3 py-2 rounded-xl bg-[#193b59] hover:bg-[#235078] border border-cbaYellow/50 text-cbaYellow font-bold text-xs sm:text-sm cursor-pointer">
+          🔓 Livre
+        </button>
+        <button id="openSettingsBtn" type="button" title="Configurações Firebase" class="px-2.5 py-2 rounded-xl bg-[#0d2d48] hover:bg-[#193b59] border border-cbaTeal/50 text-white font-bold text-xs sm:text-sm cursor-pointer">
+          ⚙️
+        </button>
+        <button id="openResetBtn" type="button" class="px-3 py-2 rounded-xl bg-red-900/70 hover:bg-red-700 border border-red-400/50 text-red-100 font-bold text-xs sm:text-sm cursor-pointer">
+          🔄 Zerar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de Modo & Dados Flutuantes -->
+  <section class="max-w-[1600px] w-full mx-auto px-3 sm:px-5 pt-3">
+    <div class="bg-[#0d2d48]/90 border border-cbaTealLight/40 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <!-- Seletor de Modo -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-cbaBg border border-cbaYellow/50 rounded-xl p-1 gap-1">
+          <button id="modeTorneioBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">🏆 Torneio</button>
+          <button id="modeDiaBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">☀️ Dia a Dia</button>
+        </div>
+        <!-- Controle Torneio (ordinal + calendário) -->
+        <div id="torneioControls" class="flex flex-wrap items-center gap-1.5 bg-cbaBg/80 border border-cbaTeal/50 rounded-xl px-2.5 py-1.5">
+          <select id="ordinalSelect" class="bg-[#0d2d48] text-cbaYellow font-black text-xs rounded-lg px-2 py-1 border border-cbaYellow/50 cursor-pointer">
+            <option value="1º">1º</option>
+            <option value="2º">2º</option>
+            <option value="3º">3º</option>
+            <option value="4º">4º</option>
+            <option value="5º">5º</option>
+            <option value="6º">6º</option>
+            <option value="7º">7º</option>
+            <option value="8º">8º</option>
+            <option value="9º">9º</option>
+            <option value="10º">10º</option>
+          </select>
+          <span class="text-xs font-extrabold text-white uppercase">TORNEIO BEACH TENNIS - CBA</span>
+          <input id="torneioDateInput" type="date" class="bg-[#0d2d48] text-cbaYellow font-bold text-xs rounded-lg px-2 py-1 border border-cbaYellow/50 cursor-pointer focus:outline-none" />
+        </div>
+
+        <!-- Controle Dia a Dia (calendário) -->
+        <div id="diaControls" class="hidden flex-wrap items-center gap-2 bg-cbaBg/80 border border-cbaTeal/50 rounded-xl px-2.5 py-1.5">
+          <input id="dateInput" type="date" class="bg-[#0d2d48] text-cbaYellow font-bold text-xs rounded-lg px-2 py-1 border border-cbaYellow/50 cursor-pointer focus:outline-none" />
+        </div>
+
+        <!-- Local do Jogo (disponível no Torneio e no Dia a Dia, editável + lupa de histórico) -->
+        <div class="relative flex items-center gap-1.5 bg-cbaBg/80 border border-cbaTeal/50 rounded-xl px-2.5 py-1.5">
+          <span class="text-xs font-extrabold text-cbaYellow">📍</span>
+          <input id="locationInput" type="text" placeholder="Local do jogo..." class="bg-[#0d2d48] text-white font-bold text-xs rounded-lg px-2 py-1 border border-cbaTealLight/50 focus:outline-none w-36 sm:w-44" />
+          <button id="geoLocationBtn" type="button" title="Usar minha localização atual (GPS)" class="px-2 py-1 rounded-lg bg-[#193b59] hover:bg-[#235078] border border-cbaTealLight/50 text-sky-300 font-bold text-xs cursor-pointer inline-flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></button>
+          <button id="toggleLocationSearchBtn" type="button" title="Procurar locais onde já jogamos" class="px-2 py-1 rounded-lg bg-[#193b59] hover:bg-[#235078] border border-cbaYellow/50 text-cbaYellow font-bold text-xs cursor-pointer">🔍</button>
+          <div id="locationSearchPanel" class="hidden absolute top-full left-0 mt-1.5 z-50 w-72 bg-[#0d2d48] border-2 border-cbaYellow/60 rounded-2xl p-2.5 shadow-2xl space-y-2">
+            <input id="locationSearchInput" type="text" placeholder="🔎 Filtrar ou digitar novo local..." class="w-full bg-cbaBg border border-cbaTealLight/50 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none" />
+            <div id="locationHistoryList" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+            <div class="pt-2 border-t border-cbaTeal/40 flex items-center justify-between gap-2">
+              <a id="openGoogleMapsLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-cbaTeal hover:bg-cbaTealLight text-white font-extrabold text-[11px]">
+                🗺️ Abrir no Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <select id="bonusSelect" class="bg-cbaBg text-cbaYellow font-extrabold text-xs rounded-xl px-2.5 py-2 border border-cbaTeal/50 cursor-pointer">
+          <option value="0">0 pt extra</option>
+          <option value="1">+1 pt/vitória</option>
+          <option value="2">+2 pts/vitória</option>
+          <option value="3">+3 pts/vitória</option>
+        </select>
+      </div>
+
+      <!-- Seletor do que aparece no PiP / Caixa Flutuante -->
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-bold text-slate-300 uppercase">Dados Flutuantes:</span>
+        <select id="floatingDataSelect" class="bg-cbaBg text-white font-bold text-xs rounded-xl px-2.5 py-1.5 border border-cbaYellow/50 cursor-pointer">
+          <option value="top8">Torneio + Top 8</option>
+          <option value="ranking">Ranking Top 8</option>
+          <option value="live">Jogo Atual + Top 5</option>
+          <option value="champions">Resumo / Campeões</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start flex-1">
+
+    <!-- Esquerda: Jogos & Placares -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      <div class="bg-[#0d2d48]/90 border border-cbaTealLight/40 rounded-3xl overflow-hidden shadow-2xl">
+        <div class="bg-cbaNavy/90 px-4 py-3 border-b border-cbaTeal/50 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="matchesHeader" class="font-display text-xl sm:text-2xl uppercase tracking-wide text-cbaYellow leading-none">
+              Jogos &amp; Rodadas
+            </h2>
+            <p class="text-xs text-slate-300 mt-0.5">Toque em − / + para atualizar • Atualiza ao vivo no ranking e no PiP</p>
+          </div>
+          <span id="progressBadge" class="px-2.5 py-1 rounded-lg bg-cbaBg border border-cbaYellow/40 text-cbaYellow text-xs font-extrabold">
+            0 / 0 jogos
+          </span>
+        </div>
+        <div id="roundPills" class="px-4 pt-3 flex flex-wrap gap-1.5"></div>
+        <div id="matchesContainer" class="p-3 sm:p-4 space-y-4"></div>
+        <div class="px-4 pb-4 pt-1 flex flex-wrap items-center justify-center gap-2 border-t border-cbaTeal/30">
+          <span class="text-xs font-extrabold text-slate-300 uppercase">Querem jogar mais?</span>
+          <button id="addExtraRoundsBtn" type="button" class="px-4 py-2 rounded-xl bg-cbaTeal hover:bg-cbaTealLight border border-cbaYellow/60 text-white font-extrabold text-xs cursor-pointer">
+            ➕ Adicionar Ciclo Extra (todos iguais)
+          </button>
+          <button id="removeExtraRoundBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-red-900/70 hover:bg-red-700 border border-red-400/50 text-red-100 font-extrabold text-xs cursor-pointer">
+            🗑️ Apagar Ciclo Extra
+          </button>
+        </div>
+      </div>
+
+      <!-- Grande Final (abaixo dos jogos para não cortar o Ranking Individual à direita) -->
+      <div id="finalCard" class="rounded-3xl p-[2px] bg-gradient-to-br from-cbaYellow via-amber-300 to-cbaOrange shadow-2xl">
+        <div class="bg-cbaNavy rounded-[22px] p-4">
+          <h3 id="finalHeaderTitle" class="font-display text-xl uppercase tracking-wide text-cbaYellow text-center mb-3">
+            👑 Grande Final • 1º e 4º × 2º e 3º
+          </h3>
+          <div class="grid grid-cols-11 gap-2 items-center mb-3 text-center">
+            <div class="col-span-5 bg-[#0d2d48] border border-cbaYellow/50 rounded-xl p-2.5">
+              <div id="finalTeamALabel" class="text-[10px] font-bold uppercase text-cbaYellow">Dupla A (1º e 4º)</div>
+              <div id="finalTeamA" class="font-display text-base sm:text-lg text-white leading-tight mt-0.5">— e —</div>
+            </div>
+            <div class="col-span-1 font-display text-xl text-cbaOrange">×</div>
+            <div class="col-span-5 bg-[#0d2d48] border border-cbaTealLight/50 rounded-xl p-2.5">
+              <div id="finalTeamBLabel" class="text-[10px] font-bold uppercase text-cbaTealLight">Dupla B (2º e 3º)</div>
+              <div id="finalTeamB" class="font-display text-base sm:text-lg text-white leading-tight mt-0.5">— e —</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-4">
+            <div class="flex items-center gap-1.5">
+              <button id="finalAMinus" type="button" class="score-btn bg-[#193b59] hover:bg-[#235078] text-white">−</button>
+              <span id="finalScoreA" class="w-12 h-11 rounded-xl bg-cbaBg border-2 border-cbaYellow/60 flex items-center justify-center font-display text-2xl text-cbaYellow">0</span>
+              <button id="finalAPlus" type="button" class="score-btn bg-cbaOrange hover:bg-orange-500 text-white">+</button>
+            </div>
+            <span class="font-display text-sm text-slate-400">FINAL</span>
+            <div class="flex items-center gap-1.5">
+              <button id="finalBMinus" type="button" class="score-btn bg-[#193b59] hover:bg-[#235078] text-white">−</button>
+              <span id="finalScoreB" class="w-12 h-11 rounded-xl bg-cbaBg border-2 border-cbaYellow/60 flex items-center justify-center font-display text-2xl text-cbaYellow">0</span>
+              <button id="finalBPlus" type="button" class="score-btn bg-cbaOrange hover:bg-orange-500 text-white">+</button>
+            </div>
+          </div>
+          <div id="championBanner" class="hidden mt-3 rounded-xl bg-cbaYellow text-cbaNavy font-display text-lg uppercase text-center py-2 px-3">
+            🥇 Dupla Campeã: <span id="championNames"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Direita: Ranking Sticky (Todos os Jogadores Visíveis) -->
+    <section id="rankingSticky" class="lg:col-span-5 flex flex-col gap-4">
+      <div class="bg-[#0d2d48]/95 border-2 border-cbaTealLight/60 rounded-3xl overflow-hidden shadow-2xl">
+        <div class="bg-gradient-to-r from-cbaTeal to-cbaTealLight px-4 py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl uppercase tracking-wide text-white leading-none">🏆 Ranking Individual</h2>
+            <p id="rankingSub" class="text-[11px] text-cbaNavy font-extrabold mt-0.5">Desempate: PTS &gt; SG &gt; V</p>
+          </div>
+          <span id="bonusBadge" class="px-2.5 py-1 rounded-full bg-cbaNavy text-cbaYellow text-xs font-extrabold">0 pt extra</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-cbaNavy/85 text-cbaYellow text-xs uppercase border-b border-cbaTeal/50">
+                <th class="py-2 px-2.5 text-center w-14">Pos</th>
+                <th class="py-2 px-2.5">Jogador</th>
+                <th class="py-2 px-2.5 text-center">PTS</th>
+                <th class="py-2 px-2 text-center">J/V</th>
+                <th class="py-2 px-2 text-center">SG</th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody" class="divide-y divide-cbaTeal/25 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Canvas + Vídeo oculto p/ PiP 16:9 -->
+  <canvas id="pipCanvas" width="640" height="360" class="hidden"></canvas>
+  <video id="pipVideo" playsinline muted autoplay></video>
+
+  <!-- Fallback: Caixa Flutuante Arrastável -->
+  <div id="floatingOverlay" class="hidden fixed bottom-4 right-4 z-50 w-[340px] sm:w-[540px] rounded-2xl border-2 border-cbaYellow bg-cbaNavy/95 shadow-2xl overflow-hidden select-none" style="max-width: 96vw; max-height: 92vh;">
+    <div id="floatingHeader" class="bg-cbaTeal px-3 py-2 flex items-center justify-between gap-2 text-xs font-extrabold text-white cursor-move" style="touch-action: none;">
+      <span class="truncate">📺 PiP CBA (arraste)</span>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="shrinkFloatingBtn" type="button" title="Diminuir" class="w-6 h-6 rounded bg-cbaNavy/70 hover:bg-cbaNavy text-white font-black cursor-pointer">−</button>
+        <button id="growFloatingBtn" type="button" title="Aumentar" class="w-6 h-6 rounded bg-cbaNavy/70 hover:bg-cbaNavy text-white font-black cursor-pointer">+</button>
+        <button id="closeFloatingBtn" type="button" class="px-2 h-6 rounded bg-cbaNavy/70 hover:bg-red-600 text-white cursor-pointer">✕</button>
+      </div>
+    </div>
+    <canvas id="floatingPreviewCanvas" width="640" height="360" class="w-full h-auto block"></canvas>
+    <div id="floatingResizeHandle" title="Arraste para redimensionar" class="absolute bottom-0 right-0 w-7 h-7 cursor-nwse-resize flex items-end justify-end p-1 text-cbaYellow/90 text-xs font-black" style="touch-action: none;">◢</div>
+  </div>
+
+  <!-- Modal: Elenco & Sorteio -->
+  <div id="playersModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-[#0d2d48] border-2 border-cbaYellow rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-cbaNavy px-5 py-3.5 flex items-center justify-between border-b border-cbaTeal/50">
+        <h3 class="font-display text-xl uppercase text-cbaYellow">👥 Elenco &amp; Sorteio</h3>
+        <button data-close="playersModal" type="button" class="w-8 h-8 rounded-full bg-[#193b59] text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div class="flex gap-2">
+          <input id="newPlayerInput" type="text" placeholder="Adicionar jogador convidado..." class="flex-1 bg-cbaBg border border-cbaTealLight/50 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
+          <select id="newPlayerGender" title="Gênero do convidado" class="bg-cbaBg border border-cbaTealLight/50 rounded-xl px-2 py-2 text-xs font-extrabold text-cbaYellow focus:outline-none cursor-pointer">
+            <option value="M">♂️ M</option>
+            <option value="F">♀️ F</option>
+          </select>
+          <button id="toggleGuestSearchBtn" type="button" title="Procurar convidados que já jogaram" class="px-3 py-2 rounded-xl bg-[#193b59] hover:bg-[#235078] border border-cbaYellow/50 text-cbaYellow font-bold text-sm cursor-pointer">🔍</button>
+          <button id="addPlayerBtn" type="button" class="px-4 py-2 rounded-xl bg-cbaTeal hover:bg-cbaTealLight text-white font-bold text-xs cursor-pointer">+ Add</button>
+        </div>
+        <div id="guestSearchPanel" class="hidden bg-cbaBg/90 border border-cbaYellow/40 rounded-2xl p-3 space-y-2">
+          <input id="guestSearchInput" type="text" placeholder="🔎 Filtrar convidados anteriores..." class="w-full bg-[#0d2d48] border border-cbaTealLight/50 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none" />
+          <div id="guestHistoryList" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+        <div id="rosterList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div class="flex items-center justify-between gap-2 bg-cbaBg/70 border border-cbaTeal/50 rounded-xl px-3 py-2">
+          <label for="roundsCountSelect" class="text-xs font-extrabold text-slate-200 uppercase">Número de Rodadas:</label>
+          <select id="roundsCountSelect" class="bg-[#0d2d48] text-cbaYellow font-extrabold text-xs rounded-lg px-2.5 py-1.5 border border-cbaYellow/50 cursor-pointer focus:outline-none">
+            <option value="auto">Automático (3 p/ 4 jog.)</option>
+            <option value="3">3 rodadas</option>
+            <option value="4">4 rodadas</option>
+            <option value="5">5 rodadas</option>
+            <option value="6">6 rodadas</option>
+            <option value="7">7 rodadas</option>
+            <option value="8">8 rodadas</option>
+          </select>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="restoreRosterBtn" type="button" class="px-4 py-3 rounded-xl bg-cbaTeal hover:bg-cbaTealLight text-white font-extrabold text-xs cursor-pointer">
+            ↺ Restaurar 9 Oficiais
+          </button>
+          <button id="generateScheduleBtn" type="button" class="flex-1 py-3 rounded-xl bg-cbaYellow hover:bg-amber-300 text-cbaNavy font-extrabold text-sm cursor-pointer">
+            🎲 Gerar Novo Sorteio (com Folga / Bye se ímpar)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Zerar -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d2d48] border-2 border-red-400 rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl">
+      <h3 class="font-display text-2xl uppercase text-white mb-2">⚠️ Zerar Placares?</h3>
+      <p class="text-xs text-slate-300 mb-4">Os placares atuais voltarão para 0. O histórico oficial salvo continua intacto.</p>
+      <div class="flex gap-2">
+        <button data-close="resetModal" type="button" class="flex-1 py-2.5 rounded-xl bg-cbaBg text-white font-bold text-sm cursor-pointer">Cancelar</button>
+        <button id="confirmResetBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm cursor-pointer">Sim, Zerar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Apagar item do Histórico (Admin) -->
+  <div id="deleteHistoryModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d2d48] border-2 border-red-400 rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl space-y-3">
+      <h3 class="font-display text-xl uppercase text-white">🗑️ Apagar Registro?</h3>
+      <p id="deleteHistoryLabel" class="text-xs text-slate-300"></p>
+      <input id="adminPassInput" type="password" placeholder="Senha do admin" class="w-full bg-cbaBg border border-red-400/50 rounded-xl px-3 py-2 text-xs text-white text-center focus:outline-none" />
+      <div class="flex gap-2">
+        <button data-close="deleteHistoryModal" type="button" class="flex-1 py-2.5 rounded-xl bg-cbaBg text-white font-bold text-xs cursor-pointer">Cancelar</button>
+        <button id="confirmDeleteHistoryBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs cursor-pointer">Apagar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Histórico Oficial -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-[#0d2d48] border-2 border-cbaTealLight rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-cbaNavy px-5 py-3.5 flex items-center justify-between border-b border-cbaTeal/50">
+        <h3 class="font-display text-xl uppercase text-cbaYellow">📜 Histórico Oficial CBA</h3>
+        <button data-close="historyModal" type="button" class="w-8 h-8 rounded-full bg-[#193b59] text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="historyList" class="p-4 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Resumo / Print Card -->
+  <div id="printModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-cbaNavy border-2 border-cbaYellow rounded-3xl max-w-md w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-[#0d2d48] px-4 py-2.5 flex items-center justify-between border-b border-cbaTeal/50">
+        <span class="font-display text-lg uppercase text-cbaYellow">📸 Resumo / Print</span>
+        <button data-close="printModal" type="button" class="w-8 h-8 rounded-full bg-[#193b59] text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="printCardBody" class="p-4 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Configurações Firebase -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d2d48] border-2 border-cbaTealLight rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl uppercase text-cbaYellow">⚙️ Configurações Firebase</h3>
+        <button data-close="settingsModal" type="button" class="w-8 h-8 rounded-full bg-[#193b59] text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">URL do Realtime Database:</label>
+        <input id="dbUrlInput" type="text" class="w-full bg-cbaBg border border-cbaTealLight/50 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">URL da Planilha Google (Apps Script):</label>
+        <input id="sheetUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-cbaBg border border-cbaTealLight/50 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+      </div>
+      <div class="flex gap-2">
+        <button id="resetSettingsBtn" type="button" class="px-3 py-2.5 rounded-xl bg-cbaBg text-slate-200 font-bold text-xs cursor-pointer">Padrão</button>
+        <button id="saveSettingsBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-cbaYellow text-cbaNavy font-extrabold text-xs cursor-pointer">Salvar e Conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] bg-cbaYellow text-cbaNavy font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-2xl border border-cbaNavy/20"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_KEY = 'cba_state_definitivo_v7';
+      const HISTORY_KEY = 'cba_history_definitivo_v7';
+      const DEFAULT_DB_URL = 'https://placar-cba-default-rtdb.firebaseio.com/';
+      const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbz4UibCGBJrQN9M1Y_tFySXKz1JMfG2SHlEDKpjyCl0deC8JYO-ZweCvVWCnRJZQAWADA/exec';
+      const ADMIN_PASS = 'cba2026';
+      let pendingDeleteHistoryId = null;
+
+      // 9 jogadores fixos oficiais (incluindo Fernando Motta)
+      const DEFAULT_ROSTER = [
+        'Adriano',
+        'Ale Nunes',
+        'Ale Queque',
+        'Ale Raio',
+        'Anderson Nunes',
+        'Fernando Motta',
+        'Fernando Zacharias',
+        'Lourenço',
+        'Wagner'
+      ];
+
+      // Registros oficiais pré-carregados no Histórico
+      const OFFICIAL_HISTORY = [
+        {
+          id: '2026-12-22-TORNEIO-1',
+          title: '1º Torneio Beach Tennis - CBA',
+          date: 'Terça • 22/12/2026',
+          mode: 'torneio',
+          bonus: 0,
+          championIndividual: 'Fernando Zacharias (28 pts • 7J/6V)',
+          championPair: 'Fernando Zacharias & Ale Raio',
+          finalScore: '4 × 2',
+          ranking: [
+            { name: 'Fernando Zacharias', pts: 28, j: 7, v: 6, sg: 14, tag: 'CAMPEÃO' },
+            { name: 'Ale Raio', pts: 26, j: 7, v: 5, sg: 10, tag: 'FINALISTA' },
+            { name: 'Adriano', pts: 25, j: 7, v: 5, sg: 7, tag: 'FINALISTA' },
+            { name: 'Ale Queque', pts: 24, j: 7, v: 4, sg: 5, tag: 'FINALISTA' },
+            { name: 'Ale Nunes', pts: 20, j: 7, v: 3, sg: -2, tag: '' },
+            { name: 'Wagner', pts: 18, j: 7, v: 3, sg: -5, tag: '' },
+            { name: 'Lourenço', pts: 17, j: 7, v: 2, sg: -9, tag: '' },
+            { name: 'Anderson Nunes', pts: 15, j: 7, v: 1, sg: -12, tag: '' }
+          ]
+        },
+        {
+          id: '2026-10-CBA-RECORDE',
+          title: 'Recorde CBA • Outubro (Maratona 2 Dias)',
+          date: 'Outubro/2026',
+          mode: 'dia',
+          bonus: 0,
+          championIndividual: 'Wagner & Ale Queque (16 vitórias seguidas)',
+          championPair: 'Wagner & Ale Queque',
+          finalScore: '16V seguidas',
+          ranking: [
+            { name: 'Wagner', pts: 16, j: 16, v: 16, sg: 16, tag: 'RECORDE' },
+            { name: 'Ale Queque', pts: 16, j: 16, v: 16, sg: 16, tag: 'RECORDE' }
+          ]
+        }
+      ];
+
+      let state = {
+        mode: 'torneio',
+        ordinal: '1º',
+        date: '23/12/2026',
+        location: 'Casa do Ale Nunes',
+        locationHistory: ['Casa do Ale Nunes'],
+        bonus: 0,
+        floatingMode: 'top8',
+        isLocked: false,
+        roundFilter: 'all',
+        roster: [...DEFAULT_ROSTER],
+        inactivePlayers: [],
+        guestGenders: {},
+        guestHistory: [],
+        matches: [],
+        finalScoreA: 0,
+        finalScoreB: 0,
+        randomSeedOrder: [],
+        dbUrl: DEFAULT_DB_URL,
+        sheetUrl: DEFAULT_SHEET_URL,
+        lastUpdated: 0,
+        dirty: false
+      };
+
+      let historyList = [];
+      let toastTimer = null;
+      let pushTimer = null;
+      let pipStream = null;
+      let pipLoopId = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function setLiveBadge(status) {
+        const badge = document.getElementById('liveBadge');
+        if (status === 'online') {
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold';
+          badge.textContent = '🟢 Ao Vivo (Firebase)';
+        } else if (status === 'syncing') {
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] font-bold';
+          badge.textContent = '🔄 Sincronizando...';
+        } else {
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-bold';
+          badge.textContent = '🟡 Offline (Local)';
+        }
+      }
+
+      function getCurrentTitle() {
+        return state.mode === 'torneio'
+          ? `${state.ordinal} Torneio Beach Tennis - CBA`
+          : `Beach Tennis - CBA`;
+      }
+
+      function ensureNotLocked() {
+        if (state.isLocked) {
+          showToast('🔒 Tela travada! Clique em "Travado" no topo para editar.');
+          return false;
+        }
+        return true;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state = { ...state, ...parsed };
+            }
+          }
+        } catch (e) {
+          console.warn('Erro ao carregar estado:', e);
+        }
+        if (!Array.isArray(state.roster)) {
+          state.roster = [...DEFAULT_ROSTER];
+        } else {
+          DEFAULT_ROSTER.forEach((p) => {
+            if (!state.roster.includes(p)) state.roster.push(p);
+          });
+          state.roster.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        }
+        if (!Array.isArray(state.inactivePlayers)) {
+          state.inactivePlayers = [];
+        }
+        if (!state.guestGenders || typeof state.guestGenders !== 'object') {
+          state.guestGenders = {};
+        }
+        if (!Array.isArray(state.guestHistory)) {
+          state.guestHistory = [];
+        }
+        if (!state.location || typeof state.location !== 'string') {
+          state.location = 'Casa do Ale Nunes';
+        }
+        if (!Array.isArray(state.locationHistory)) {
+          state.locationHistory = ['Casa do Ale Nunes'];
+        }
+        if (!state.locationHistory.some((l) => l.toLowerCase() === 'casa do ale nunes')) {
+          state.locationHistory.unshift('Casa do Ale Nunes');
+        }
+        if (!state.locationHistory.some((l) => l.toLowerCase() === state.location.toLowerCase())) {
+          state.locationHistory.push(state.location);
+        }
+        // Garante que qualquer convidado já no elenco atual também esteja no histórico
+        state.roster.forEach((p) => {
+          if (!DEFAULT_ROSTER.includes(p) && !state.guestHistory.some((g) => g.name.toLowerCase() === p.toLowerCase())) {
+            state.guestHistory.push({ name: p, gender: state.guestGenders[p] || 'M' });
+          }
+        });
+        if (!Array.isArray(state.matches) || state.matches.length === 0) {
+          state.matches = buildSchedule(state.roster.filter((p) => !state.inactivePlayers.includes(p)));
+        }
+        if (!state.dbUrl) state.dbUrl = DEFAULT_DB_URL;
+        if (!state.sheetUrl) state.sheetUrl = DEFAULT_SHEET_URL;
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          historyList = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(historyList)) historyList = [];
+        } catch (e) {
+          historyList = [];
+        }
+        OFFICIAL_HISTORY.forEach((off) => {
+          if (!historyList.some((h) => h.id === off.id)) {
+            historyList.push(off);
+          }
+        });
+        saveHistory();
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
+        } catch (e) {}
+      }
+
+      function renderHistory() {
+        const list = document.getElementById('historyList');
+        if (!list) return;
+        if (!Array.isArray(historyList) || historyList.length === 0) {
+          list.innerHTML = `<div class="text-center text-xs text-slate-400 py-8 font-bold">Nenhum registro salvo no histórico ainda.</div>`;
+          return;
+        }
+        list.innerHTML = historyList.map((rec) => {
+          const isDia = rec.mode === 'dia';
+          const scoreTxt = rec.finalScore ? ` • ${rec.finalScore}` : '';
+          return `
+            <div class="bg-cbaBg/90 border border-cbaTealLight/40 rounded-2xl p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-display text-base sm:text-lg text-cbaYellow uppercase leading-tight truncate">${rec.title}</div>
+                  <div class="text-[11px] text-slate-300 font-semibold">${rec.date}${isDia ? ' • Dia a Dia' : ' • Torneio'}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-view-card="${rec.id}" type="button" class="px-2.5 py-1 rounded-lg bg-cbaTeal hover:bg-cbaTealLight text-white text-[11px] font-extrabold cursor-pointer">
+                    📸 Card
+                  </button>
+                  <button data-delete-history="${rec.id}" type="button" title="Apagar registro (Admin)" class="px-2 py-1 rounded-lg bg-red-900/70 hover:bg-red-700 border border-red-400/40 text-red-100 text-[11px] font-extrabold cursor-pointer">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+              <div class="text-xs text-white font-bold">
+                🥇 ${rec.championIndividual || '—'}
+              </div>
+              ${!isDia && rec.championPair ? `
+              <div class="text-[11px] text-amber-200 font-semibold">
+                👑 Dupla Campeã: ${rec.championPair}${scoreTxt}
+              </div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function saveLocal(markDirty = true) {
+        if (markDirty) {
+          state.lastUpdated = Date.now();
+          state.dirty = true;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (markDirty) schedulePushFirebase();
+      }
+
+      function getDbEndpoint() {
+        const base = (state.dbUrl || DEFAULT_DB_URL).replace(/\/+$/, '');
+        return `${base}/cba_live.json`;
+      }
+
+      function getHistoryDbEndpoint() {
+        const base = (state.dbUrl || DEFAULT_DB_URL).replace(/\/+$/, '');
+        return `${base}/cba_history.json`;
+      }
+
+      async function pushHistoryFirebase() {
+        try {
+          await fetch(getHistoryDbEndpoint(), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(historyList)
+          });
+        } catch (e) {}
+      }
+
+      async function pullHistoryFirebase() {
+        try {
+          const res = await fetch(getHistoryDbEndpoint(), { cache: 'no-store' });
+          if (!res.ok) return;
+          const remote = await res.json();
+          if (!Array.isArray(remote)) return;
+
+          const merged = [...remote];
+          OFFICIAL_HISTORY.forEach((off) => {
+            if (!merged.some((h) => h.id === off.id)) {
+              merged.push(off);
+            }
+          });
+          historyList = merged;
+          saveHistory();
+          const modal = document.getElementById('historyModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            renderHistory();
+          }
+        } catch (e) {}
+      }
+
+      function isFemalePlayer(name) {
+        if (DEFAULT_ROSTER.includes(name)) return false;
+        return state.guestGenders && state.guestGenders[name] === 'F';
+      }
+
+      function schedulePushFirebase() {
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(pushFirebase, 400);
+      }
+
+      async function pushFirebase() {
+        try {
+          setLiveBadge('syncing');
+          const res = await fetch(getDbEndpoint(), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: state.mode,
+              ordinal: state.ordinal,
+              date: state.date,
+              location: state.location,
+              locationHistory: state.locationHistory,
+              bonus: state.bonus,
+              floatingMode: state.floatingMode,
+              roster: state.roster,
+              guestGenders: state.guestGenders,
+              guestHistory: state.guestHistory,
+              matches: state.matches,
+              finalScoreA: state.finalScoreA,
+              finalScoreB: state.finalScoreB,
+              randomSeedOrder: state.randomSeedOrder,
+              lastUpdated: state.lastUpdated
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          setLiveBadge('online');
+        } catch (e) {
+          setLiveBadge('offline');
+        }
+      }
+
+      async function pullFirebase() {
+        try {
+          const res = await fetch(getDbEndpoint(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const remote = await res.json();
+          setLiveBadge('online');
+          if (!remote || typeof remote !== 'object') return;
+
+          // Sempre mescla locais e convidados entre aparelhos, mesmo sem mudar o placar
+          let metaChanged = false;
+          if (Array.isArray(remote.locationHistory)) {
+            if (!Array.isArray(state.locationHistory)) state.locationHistory = ['Casa do Ale Nunes'];
+            remote.locationHistory.forEach((loc) => {
+              if (loc && !state.locationHistory.some((l) => l.toLowerCase() === String(loc).toLowerCase())) {
+                state.locationHistory.push(String(loc));
+                metaChanged = true;
+              }
+            });
+          }
+          if (Array.isArray(remote.guestHistory)) {
+            if (!Array.isArray(state.guestHistory)) state.guestHistory = [];
+            remote.guestHistory.forEach((g) => {
+              if (g && g.name && !state.guestHistory.some((x) => x.name.toLowerCase() === String(g.name).toLowerCase())) {
+                state.guestHistory.push({ name: String(g.name), gender: g.gender === 'F' ? 'F' : 'M' });
+                metaChanged = true;
+              }
+            });
+          }
+          if (metaChanged) {
+            saveLocal(false);
+            renderLocationHistoryList();
+            renderGuestHistoryList();
+          }
+
+          if ((remote.lastUpdated || 0) <= (state.lastUpdated || 0)) return;
+          state.mode = remote.mode || state.mode;
+          state.ordinal = remote.ordinal || state.ordinal;
+          state.date = remote.date || state.date;
+          if (remote.location) state.location = remote.location;
+          if (Array.isArray(remote.locationHistory) && remote.locationHistory.length > 0) {
+            remote.locationHistory.forEach((loc) => {
+              if (loc && !state.locationHistory.some((l) => l.toLowerCase() === String(loc).toLowerCase())) {
+                state.locationHistory.push(String(loc));
+              }
+            });
+          }
+          state.bonus = Number(remote.bonus) || 0;
+          state.floatingMode = remote.floatingMode || state.floatingMode;
+          if (Array.isArray(remote.roster) && remote.roster.length > 0) state.roster = remote.roster;
+          if (remote.guestGenders && typeof remote.guestGenders === 'object') state.guestGenders = { ...state.guestGenders, ...remote.guestGenders };
+          if (Array.isArray(remote.guestHistory)) {
+            remote.guestHistory.forEach((g) => {
+              if (g && g.name && !state.guestHistory.some((x) => x.name.toLowerCase() === String(g.name).toLowerCase())) {
+                state.guestHistory.push({ name: String(g.name), gender: g.gender === 'F' ? 'F' : 'M' });
+              }
+            });
+          }
+          if (Array.isArray(remote.matches) && remote.matches.length > 0) state.matches = remote.matches;
+          state.finalScoreA = Number(remote.finalScoreA) || 0;
+          state.finalScoreB = Number(remote.finalScoreB) || 0;
+          if (Array.isArray(remote.randomSeedOrder)) state.randomSeedOrder = remote.randomSeedOrder;
+          state.lastUpdated = remote.lastUpdated || Date.now();
+          saveLocal(false);
+          renderAll();
+        } catch (e) {
+          setLiveBadge('offline');
+        }
+      }
+
+      function buildSchedule(players, forcedRounds = 'auto') {
+        const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+        const calcMaxRounds = (count) => {
+          if (forcedRounds && forcedRounds !== 'auto') return Number(forcedRounds);
+          const slots = Math.floor(count / 4) * 4;
+          if (slots <= 0) return 0;
+          // Menor número de rodadas em que TODOS jogam exatamente a mesma quantidade de jogos
+          const minEqualRounds = count / gcd(count, slots);
+          // Casos oficiais com ótimo número de jogos por jogador:
+          if (count === 4) return 3; // 3 jogos cada (combinações únicas)
+          if (count === 5) return 5; // 4 jogos cada (1 folga)
+          if (count === 6) return 6; // 4 jogos cada (2 folgas)
+          if (count === 7) return 7; // 4 jogos cada (3 folgas)
+          if (count === 8) return 7; // 7 jogos cada (sem folga)
+          if (count === 9) return 9; // 8 jogos cada (1 folga)
+          // Para 10+ jogadores, evita gerar apenas 1 ou 2 rodadas
+          if (minEqualRounds < 4) {
+            return minEqualRounds * Math.ceil(4 / minEqualRounds);
+          }
+          return minEqualRounds;
+        };
+
+        const total = players.length;
+        const slotsPerRound = Math.floor(total / 4) * 4;
+        const maxRounds = calcMaxRounds(total);
+        const playCount = {};
+        const byeCount = {};
+        players.forEach((p) => {
+          playCount[p] = 0;
+          byeCount[p] = 0;
+        });
+
+        const hasWomen = players.some(isFemalePlayer);
+        const pairCount = {};
+        const pairKey = (a, b) => [a, b].sort((x, y) => x.localeCompare(y, 'pt-BR')).join('||');
+        const getPairCount = (a, b) => pairCount[pairKey(a, b)] || 0;
+        const incPairCount = (a, b) => {
+          const k = pairKey(a, b);
+          pairCount[k] = (pairCount[k] || 0) + 1;
+        };
+        const matches = [];
+        let id = 1;
+
+        // Caso exato: 4 jogadores -> 3 combinações únicas (nunca repete dupla em 3 rodadas)
+        if (total === 4) {
+          const [a, b, c, d] = [...players].sort(() => Math.random() - 0.5);
+          const uniqueCombos = [
+            { teamA: [a, b], teamB: [c, d] },
+            { teamA: [a, c], teamB: [b, d] },
+            { teamA: [a, d], teamB: [b, c] }
+          ].sort(() => Math.random() - 0.5);
+
+          for (let r = 0; r < maxRounds; r++) {
+            const combo = uniqueCombos[r % 3];
+            matches.push({
+              id: id++,
+              round: r + 1,
+              teamA: [...combo.teamA],
+              teamB: [...combo.teamB],
+              scoreA: 0,
+              scoreB: 0,
+              bye: null
+            });
+          }
+          return matches;
+        }
+
+        for (let r = 0; r < maxRounds; r++) {
+          let active = [];
+          let resting = [];
+
+          if (!hasWomen) {
+            // Ordena dando prioridade para quem JOGOU MENOS (e folgou mais)
+            const sortedByFairness = [...players].sort((a, b) => {
+              if (playCount[a] !== playCount[b]) return playCount[a] - playCount[b];
+              if (byeCount[b] !== byeCount[a]) return byeCount[b] - byeCount[a];
+              return Math.random() - 0.5;
+            });
+            active = sortedByFairness.slice(0, slotsPerRound);
+            resting = sortedByFairness.slice(slotsPerRound);
+          } else {
+            // Equilibra mulheres e homens separadamente p/ garantir Dupla Mista (ex.: 2M + 2H)
+            const womenFair = players.filter(isFemalePlayer).sort((a, b) => {
+              if (playCount[a] !== playCount[b]) return playCount[a] - playCount[b];
+              if (byeCount[b] !== byeCount[a]) return byeCount[b] - byeCount[a];
+              return Math.random() - 0.5;
+            });
+            const menFair = players.filter((p) => !isFemalePlayer(p)).sort((a, b) => {
+              if (playCount[a] !== playCount[b]) return playCount[a] - playCount[b];
+              if (byeCount[b] !== byeCount[a]) return byeCount[b] - byeCount[a];
+              return Math.random() - 0.5;
+            });
+
+            const numPairsNeeded = slotsPerRound / 2;
+            const womenToPlay = Math.min(numPairsNeeded, womenFair.length);
+            const menToPlay = Math.min(slotsPerRound - womenToPlay, menFair.length);
+
+            // Se ainda faltarem vagas (ex.: mais mulheres que homens), completa com mulheres
+            const finalWomenToPlay = womenToPlay + Math.max(0, slotsPerRound - womenToPlay - menToPlay);
+
+            active = [
+              ...womenFair.slice(0, finalWomenToPlay),
+              ...menFair.slice(0, menToPlay)
+            ];
+            resting = [
+              ...womenFair.slice(finalWomenToPlay),
+              ...menFair.slice(menToPlay)
+            ];
+          }
+
+          active.forEach((p) => { playCount[p] += 1; });
+          resting.forEach((p) => { byeCount[p] += 1; });
+
+          const bye = resting.length > 0 ? resting.join(', ') : null;
+          let pairs = [];
+
+          if (!hasWomen) {
+            const shuffled = [...active].sort(() => Math.random() - 0.5);
+            const pool = [...shuffled];
+            while (pool.length >= 2) {
+              const p1 = pool.shift();
+              let bestIdx = 0;
+              let bestScore = Infinity;
+              pool.forEach((candidate, idx) => {
+                const c = getPairCount(p1, candidate);
+                if (c < bestScore) {
+                  bestScore = c;
+                  bestIdx = idx;
+                }
+              });
+              const p2 = pool.splice(bestIdx, 1)[0];
+              incPairCount(p1, p2);
+              pairs.push([p1, p2]);
+            }
+          } else {
+            // Regra de Dupla Mista minimizando repetição de duplas
+            const wPool = active.filter(isFemalePlayer).sort(() => Math.random() - 0.5);
+            const mPool = active.filter((p) => !isFemalePlayer(p)).sort(() => Math.random() - 0.5);
+
+            while (wPool.length > 0 && mPool.length > 0) {
+              const w = wPool.pop();
+              let bestIdx = 0;
+              let bestScore = Infinity;
+              mPool.forEach((m, idx) => {
+                const c = getPairCount(w, m);
+                if (c < bestScore) {
+                  bestScore = c;
+                  bestIdx = idx;
+                }
+              });
+              const m = mPool.splice(bestIdx, 1)[0];
+              incPairCount(w, m);
+              pairs.push([w, m]);
+            }
+            while (mPool.length >= 2) {
+              const p1 = mPool.pop();
+              const p2 = mPool.pop();
+              incPairCount(p1, p2);
+              pairs.push([p1, p2]);
+            }
+            while (wPool.length >= 2) {
+              const p1 = wPool.pop();
+              const p2 = wPool.pop();
+              incPairCount(p1, p2);
+              pairs.push([p1, p2]);
+            }
+          }
+
+          for (let i = 0; i + 1 < pairs.length; i += 2) {
+            matches.push({
+              id: id++,
+              round: r + 1,
+              teamA: pairs[i],
+              teamB: pairs[i + 1],
+              scoreA: 0,
+              scoreB: 0,
+              bye
+            });
+          }
+        }
+        return matches;
+      }
+
+      function computeRanking() {
+        const map = {};
+        const ensure = (n) => {
+          if (!map[n]) map[n] = { name: n, pts: 0, j: 0, v: 0, sg: 0 };
+        };
+        const activeRoster = state.roster.filter((p) => !(state.inactivePlayers || []).includes(p));
+        activeRoster.forEach(ensure);
+        const bonus = Number(state.bonus) || 0;
+
+        state.matches.forEach((m) => {
+          [...m.teamA, ...m.teamB].forEach(ensure);
+          if (m.scoreA === 0 && m.scoreB === 0) return;
+          const aWon = m.scoreA > m.scoreB;
+          const bWon = m.scoreB > m.scoreA;
+          m.teamA.forEach((p) => {
+            map[p].pts += m.scoreA + (aWon ? bonus : 0);
+            map[p].sg += m.scoreA - m.scoreB;
+            map[p].j += 1;
+            if (aWon) map[p].v += 1;
+          });
+          m.teamB.forEach((p) => {
+            map[p].pts += m.scoreB + (bWon ? bonus : 0);
+            map[p].sg += m.scoreB - m.scoreA;
+            map[p].j += 1;
+            if (bWon) map[p].v += 1;
+          });
+        });
+
+        const sortFn = (a, b) => b.pts - a.pts || b.sg - a.sg || b.v - a.v || a.name.localeCompare(b.name, 'pt-BR');
+        const allZero = Object.values(map).every((x) => x.j === 0 && x.pts === 0);
+        if (allZero && (!Array.isArray(state.randomSeedOrder) || state.randomSeedOrder.length === 0)) {
+          state.randomSeedOrder = Object.keys(map).sort(() => Math.random() - 0.5);
+        }
+        const preGameSort = (a, b) => {
+          const ia = state.randomSeedOrder.indexOf(a.name);
+          const ib = state.randomSeedOrder.indexOf(b.name);
+          return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        };
+        const groupSorted = Object.values(map).map((x) => ({ ...x })).sort(allZero ? preGameSort : sortFn);
+
+        // Regra de Final em Dupla Mista (se houver pelo menos 2 mulheres e 2 homens)
+        const topWomen = groupSorted.filter((p) => isFemalePlayer(p.name));
+        const topMen = groupSorted.filter((p) => !isFemalePlayer(p.name));
+        const isMixedFinal = topWomen.length >= 2 && topMen.length >= 2;
+
+        const finalTeamA = isMixedFinal
+          ? [topMen[0].name, topWomen[1].name]
+          : (groupSorted.length >= 4 ? [groupSorted[0].name, groupSorted[3].name] : []);
+        const finalTeamB = isMixedFinal
+          ? [topMen[1].name, topWomen[0].name]
+          : (groupSorted.length >= 4 ? [groupSorted[1].name, groupSorted[2].name] : []);
+
+        // Opção C: A pontuação da fase de grupos fica intacta no ranking individual (Rei/Rainha da Fase de Grupos),
+        // e a Grande Final é um duelo decisivo pelo título de Dupla Campeã!
+        const ranking = groupSorted;
+        return { ranking, finalTeamA, finalTeamB, isMixedFinal };
+      }
+
+      // Retorna todos os jogadores empatados no 1º lugar (PTS, SG e V iguais)
+      function getCoChampions(ranking) {
+        if (!Array.isArray(ranking) || ranking.length === 0) return [];
+        const top = ranking[0];
+        if (!top || (top.pts === 0 && top.j === 0)) return [top];
+        return ranking.filter((p) => p.pts === top.pts && p.sg === top.sg && p.v === top.v);
+      }
+
+      // Calcula a posição real considerando empates exatos (PTS, SG e V iguais)
+      function getEffectiveRank(ranking, index) {
+        if (!Array.isArray(ranking) || index <= 0) return 1;
+        const curr = ranking[index];
+        const firstMatch = ranking.findIndex((p) => p.pts === curr.pts && p.sg === curr.sg && p.v === curr.v);
+        return firstMatch >= 0 ? firstMatch + 1 : index + 1;
+      }
+
+      function toIsoDate(brDate) {
+        if (!brDate || typeof brDate !== 'string') return '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(brDate)) return brDate;
+        const m = brDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+      }
+
+      function fromIsoDate(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+        const [y, m, d] = isoDate.split('-');
+        return `${d}/${m}/${y}`;
+      }
+
+      function renderHeader() {
+        const isTorneio = state.mode === 'torneio';
+        document.getElementById('modeTorneioBtn').className = isTorneio
+          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cbaYellow text-cbaNavy cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 cursor-pointer';
+        document.getElementById('modeDiaBtn').className = !isTorneio
+          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cbaTealLight text-cbaNavy cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 cursor-pointer';
+
+        document.getElementById('torneioControls').classList.toggle('hidden', !isTorneio);
+        document.getElementById('torneioControls').classList.toggle('flex', isTorneio);
+        document.getElementById('diaControls').classList.toggle('hidden', isTorneio);
+        document.getElementById('diaControls').classList.toggle('flex', !isTorneio);
+        document.getElementById('finalCard').classList.toggle('hidden', !isTorneio);
+
+        document.getElementById('ordinalSelect').value = state.ordinal;
+        const isoVal = toIsoDate(state.date);
+        document.getElementById('dateInput').value = isoVal;
+        document.getElementById('torneioDateInput').value = isoVal;
+        document.getElementById('bonusSelect').value = String(state.bonus);
+        document.getElementById('floatingDataSelect').value = state.floatingMode;
+        const locInput = document.getElementById('locationInput');
+        if (locInput && document.activeElement !== locInput) {
+          locInput.value = state.location || 'Casa do Ale Nunes';
+        }
+        document.getElementById('headerSubtitle').textContent = `${getCurrentTitle()} • ${state.date} • ${state.location || 'Casa do Ale Nunes'}`;
+        document.getElementById('bonusBadge').textContent = state.bonus > 0 ? `+${state.bonus} pt/V` : '0 pt extra';
+        const mapsLink = document.getElementById('openGoogleMapsLink');
+        if (mapsLink) {
+          const q = encodeURIComponent(state.location || 'Casa do Ale Nunes');
+          mapsLink.href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+        }
+
+        const lockBtn = document.getElementById('lockBtn');
+        lockBtn.textContent = state.isLocked ? '🔒 Travado' : '🔓 Livre';
+      }
+
+      function renderMatches() {
+        const rounds = [...new Set(state.matches.map((m) => m.round))];
+        const pills = document.getElementById('roundPills');
+        pills.innerHTML = `<button data-round="all" class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer ${state.roundFilter === 'all' ? 'bg-cbaYellow text-cbaNavy' : 'bg-cbaBg text-slate-200 border border-cbaTeal/50'}">Todas</button>` +
+          rounds.map((r) => `<button data-round="${r}" class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer ${String(state.roundFilter) === String(r) ? 'bg-cbaYellow text-cbaNavy' : 'bg-cbaBg text-slate-200 border border-cbaTeal/50'}">${r}ª</button>`).join('');
+
+        const done = state.matches.filter((m) => m.scoreA > 0 || m.scoreB > 0).length;
+        document.getElementById('progressBadge').textContent = `${done} / ${state.matches.length} jogos`;
+
+        const hasExtra = state.matches.some((m) => m.isExtra);
+        const removeExtraBtn = document.getElementById('removeExtraRoundBtn');
+        if (removeExtraBtn) removeExtraBtn.classList.toggle('hidden', !hasExtra);
+
+        const container = document.getElementById('matchesContainer');
+        container.innerHTML = rounds
+          .filter((r) => state.roundFilter === 'all' || String(state.roundFilter) === String(r))
+          .map((r) => {
+            const ms = state.matches.filter((m) => m.round === r);
+            const isExtraRound = ms.some((m) => m.isExtra);
+            const byeTxt = ms[0] && ms[0].bye ? `<span class="text-[11px] text-amber-200 font-bold">• Folga: ${ms[0].bye}</span>` : '';
+            return `
+              <div class="space-y-2">
+                <div class="${isExtraRound ? 'bg-cbaOrange' : 'bg-cbaTeal'} px-3.5 py-1.5 rounded-xl flex items-center justify-between text-sm font-display uppercase">
+                  <span>${r}ª Rodada${isExtraRound ? ' (EXTRA)' : ''}</span>${byeTxt}
+                </div>
+                ${ms.map((m) => `
+                  <div class="bg-cbaNavy/90 border border-cbaTeal/50 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between text-[11px] font-bold uppercase text-cbaYellow">
+                      <span>Jogo ${String(m.id).padStart(2, '0')}</span>
+                      <span class="${(m.scoreA > 0 || m.scoreB > 0) ? 'text-emerald-300' : 'text-slate-400'}">${(m.scoreA > 0 || m.scoreB > 0) ? '✓ Finalizado' : 'Aguardando'}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-cbaTeal/25">
+                      <div class="text-sm font-bold text-white flex items-center gap-1.5">${(m.scoreA > 0 || m.scoreB > 0) ? '<span class="text-emerald-400 font-black">✓</span>' : ''}<span>${m.teamA[0]} <span class="text-slate-400">&amp;</span> ${m.teamA[1]}</span></div>
+                      <div class="flex items-center gap-1.5">
+                        <button data-score="${m.id}:a:-1" class="score-btn bg-[#193b59] text-white">−</button>
+                        <span class="w-11 h-10 rounded-xl bg-cbaBg border border-cbaYellow/50 flex items-center justify-center font-display text-2xl text-cbaYellow">${m.scoreA}</span>
+                        <button data-score="${m.id}:a:1" class="score-btn bg-cbaOrange text-white">+</button>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="text-sm font-bold text-white flex items-center gap-1.5">${(m.scoreA > 0 || m.scoreB > 0) ? '<span class="text-emerald-400 font-black">✓</span>' : ''}<span>${m.teamB[0]} <span class="text-slate-400">&amp;</span> ${m.teamB[1]}</span></div>
+                      <div class="flex items-center gap-1.5">
+                        <button data-score="${m.id}:b:-1" class="score-btn bg-[#193b59] text-white">−</button>
+                        <span class="w-11 h-10 rounded-xl bg-cbaBg border border-cbaYellow/50 flex items-center justify-center font-display text-2xl text-cbaYellow">${m.scoreB}</span>
+                        <button data-score="${m.id}:b:1" class="score-btn bg-cbaOrange text-white">+</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          }).join('');
+      }
+
+      function renderRankingAndFinal() {
+        const { ranking, finalTeamA, finalTeamB, isMixedFinal } = computeRanking();
+        const tbody = document.getElementById('rankingBody');
+        tbody.innerHTML = ranking.map((p, idx) => {
+          const effRank = getEffectiveRank(ranking, idx);
+          const isChamp = effRank === 1;
+          const medal = effRank === 1
+            ? '1º 🥇'
+            : effRank === 2
+              ? '2º 🥈'
+              : effRank === 3
+                ? '3º 🥉'
+                : `${effRank}º`;
+          return `
+            <tr class="${isChamp ? 'bg-cbaYellow/15' : effRank <= 4 ? 'bg-cbaTeal/15' : ''}">
+              <td class="py-1.5 px-2 text-center font-display text-xs sm:text-sm ${effRank <= 4 || isChamp ? 'text-cbaYellow' : 'text-slate-300'}">${medal}</td>
+              <td class="py-1.5 px-2 font-extrabold text-white text-xs sm:text-sm">
+                <div class="flex items-center">${p.name}</div>
+              </td>
+              <td class="py-1.5 px-2 text-center font-display text-lg text-cbaYellow">${p.pts}</td>
+              <td class="py-1.5 px-2 text-center text-[11px] font-bold text-slate-200">${p.j}/${p.v}</td>
+              <td class="py-1.5 px-2 text-center text-[11px] font-bold ${p.sg >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${p.sg > 0 ? '+' + p.sg : p.sg}</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('finalHeaderTitle').textContent = isMixedFinal
+          ? '👑 Grande Final Mista • 1ºH e 2ªM × 2ºH e 1ªM'
+          : '👑 Grande Final • 1º e 4º × 2º e 3º';
+        document.getElementById('finalTeamALabel').textContent = isMixedFinal ? 'Dupla A (1ºH e 2ªM)' : 'Dupla A (1º e 4º)';
+        document.getElementById('finalTeamBLabel').textContent = isMixedFinal ? 'Dupla B (2ºH e 1ªM)' : 'Dupla B (2º e 3º)';
+        document.getElementById('finalTeamA').textContent = finalTeamA.length === 2 ? `${finalTeamA[0]} & ${finalTeamA[1]}` : '— e —';
+        document.getElementById('finalTeamB').textContent = finalTeamB.length === 2 ? `${finalTeamB[0]} & ${finalTeamB[1]}` : '— e —';
+        document.getElementById('finalScoreA').textContent = state.finalScoreA;
+        document.getElementById('finalScoreB').textContent = state.finalScoreB;
+
+        const banner = document.getElementById('championBanner');
+        if (state.finalScoreA > state.finalScoreB && finalTeamA.length === 2) {
+          document.getElementById('championNames').textContent = `${finalTeamA[0]} & ${finalTeamA[1]}`;
+          banner.classList.remove('hidden');
+        } else if (state.finalScoreB > state.finalScoreA && finalTeamB.length === 2) {
+          document.getElementById('championNames').textContent = `${finalTeamB[0]} & ${finalTeamB[1]}`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        drawPipCanvas();
+      }
+
+      function drawPipOnTarget(canvas) {
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const { ranking, finalTeamA, finalTeamB } = computeRanking();
+
+        ctx.fillStyle = '#071626';
+        ctx.fillRect(0, 0, W, H);
+
+        // Borda dourada com respiro nos 4 lados (sem cortar no iPad/iPhone)
+        ctx.strokeStyle = '#f7c927';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(12, 12, W - 24, H - 24, 18);
+        ctx.stroke();
+
+        // Cabeçalho
+        ctx.fillStyle = '#0e7c86';
+        ctx.beginPath();
+        ctx.roundRect(22, 22, W - 44, 46, 12);
+        ctx.fill();
+
+        ctx.fillStyle = '#f7c927';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        const modeTitleMap = {
+          top8: `🏆 ${getCurrentTitle()}`,
+          ranking: '📊 RANKING TOP 8 - CBA',
+          live: '🎾 JOGO ATUAL + TOP 5',
+          champions: '👑 RESUMO / CAMPEÕES CBA'
+        };
+        ctx.fillText(modeTitleMap[state.floatingMode] || `🏆 ${getCurrentTitle()}`, 36, 48);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText(`${state.date} • ${state.location || 'Casa do Ale Nunes'} • Top 8 ao vivo`, 36, 63);
+
+        if (state.floatingMode === 'champions') {
+          const tiedChamps = getCoChampions(ranking);
+          const champInd = tiedChamps.length > 0
+            ? `${tiedChamps.map((p) => p.name).join(' & ')} (${tiedChamps[0].pts} pts • ${tiedChamps[0].j}/${tiedChamps[0].v})`
+            : '—';
+          ctx.fillStyle = 'rgba(247, 201, 39, 0.16)';
+          ctx.beginPath();
+          ctx.roundRect(28, 92, W - 56, 76, 12);
+          ctx.fill();
+          ctx.fillStyle = '#f7c927';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(tiedChamps.length > 1 ? '🥇 CAMPEÕES GERAIS (EMPATE • PRÊMIO DIVIDIDO)' : '🥇 CAMPEÃO GERAL INDIVIDUAL', 42, 118);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 23px Inter, sans-serif';
+          ctx.fillText(champInd, 42, 150);
+
+          ctx.fillStyle = 'rgba(14, 124, 134, 0.25)';
+          ctx.beginPath();
+          ctx.roundRect(28, 186, W - 56, 86, 12);
+          ctx.fill();
+          ctx.fillStyle = '#f7c927';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(state.mode === 'dia' ? '👑 DESTAQUE DO DIA (RANKING)' : `👑 DUPLA CAMPEÃ • FINAL ${state.finalScoreA} × ${state.finalScoreB}`, 42, 214);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 21px Inter, sans-serif';
+          const pairLabel = state.mode === 'dia'
+            ? (tiedChamps.length > 0 ? tiedChamps.map((p) => p.name).join(' & ') : '—')
+            : (state.finalScoreA > state.finalScoreB && finalTeamA.length === 2
+              ? finalTeamA.join(' & ')
+              : state.finalScoreB > state.finalScoreA && finalTeamB.length === 2
+                ? finalTeamB.join(' & ')
+                : (finalTeamA.join(' & ') || '—'));
+          ctx.fillText(pairLabel, 42, 248);
+          return;
+        }
+
+        // Cabeçalho da tabela
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('POS', 36, 88);
+        ctx.fillText('JOGADOR', 95, 88);
+        ctx.fillText('PTS', 465, 88);
+        ctx.fillText('J / V', 540, 88);
+
+        const maxRows = state.floatingMode === 'live' ? 5 : Math.min(9, ranking.length);
+        const rowH = state.floatingMode === 'live' ? 32 : 25;
+        ranking.slice(0, maxRows).forEach((p, idx) => {
+          const y = 96 + idx * rowH;
+          if (idx === 0) {
+            ctx.fillStyle = 'rgba(247, 201, 39, 0.16)';
+            ctx.beginPath();
+            ctx.roundRect(26, y, W - 52, rowH - 3, 8);
+            ctx.fill();
+          }
+          ctx.fillStyle = idx < 4 ? '#f7c927' : '#cbd5e1';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.fillText(`${idx + 1}º`, 36, y + 17);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.fillText(p.name.slice(0, 22), 95, y + 17);
+
+          ctx.fillStyle = '#f7c927';
+          ctx.fillText(String(p.pts), 470, y + 17);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText(`${p.j}/${p.v}`, 542, y + 17);
+        });
+      }
+
+      function drawPipCanvas() {
+        try {
+          drawPipOnTarget(document.getElementById('pipCanvas'));
+          drawPipOnTarget(document.getElementById('floatingPreviewCanvas'));
+        } catch (e) {}
+      }
+
+      async function togglePip() {
+        drawPipCanvas();
+        const canvas = document.getElementById('pipCanvas');
+        const video = document.getElementById('pipVideo');
+        const overlay = document.getElementById('floatingOverlay');
+
+        const closeOverlay = () => {
+          overlay.classList.add('hidden');
+          document.body.classList.remove('pip-focus');
+        };
+        const toggleOverlay = () => {
+          const isHidden = overlay.classList.toggle('hidden');
+          document.body.classList.toggle('pip-focus', !isHidden);
+        };
+
+        // Se já estiver em PiP nativo, fecha
+        if (document.pictureInPictureElement) {
+          try { await document.exitPictureInPicture(); } catch (e) {}
+          closeOverlay();
+          return;
+        }
+        if (video.webkitPresentationMode === 'picture-in-picture' && video.webkitSetPresentationMode) {
+          try { video.webkitSetPresentationMode('inline'); } catch (e) {}
+          closeOverlay();
+          return;
+        }
+
+        // No iPhone/iPad, o Safari quase sempre bloqueia captureStream em PiP nativo,
+        // então abrimos direto a Caixa Flutuante limpa e sem janela duplicada!
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          if (!pipLoopId) pipLoopId = setInterval(drawPipCanvas, 1000);
+          toggleOverlay();
+          return;
+        }
+
+        try {
+          if (!pipStream && canvas.captureStream) {
+            pipStream = canvas.captureStream(10);
+            video.srcObject = pipStream;
+          }
+          if (!pipLoopId) {
+            pipLoopId = setInterval(drawPipCanvas, 1000);
+          }
+          await video.play();
+
+          if (video.requestPictureInPicture) {
+            await video.requestPictureInPicture();
+            closeOverlay();
+            return;
+          }
+          if (video.webkitSetPresentationMode) {
+            video.webkitSetPresentationMode('picture-in-picture');
+            closeOverlay();
+            return;
+          }
+        } catch (e) {
+          console.warn('PiP nativo indisponível, usando Caixa Flutuante:', e);
+        }
+
+        // Fallback garantido: abre a Caixa Flutuante se o PiP nativo não abriu
+        toggleOverlay();
+      }
+
+      function openPrintCard(record) {
+        const body = document.getElementById('printCardBody');
+        const isCurrent = !record;
+        const isDia = isCurrent ? state.mode === 'dia' : record.mode === 'dia';
+        const calc = isCurrent ? computeRanking() : null;
+        const title = isCurrent ? getCurrentTitle() : record.title;
+        const date = isCurrent ? state.date : record.date;
+        const loc = isCurrent ? (state.location || 'Casa do Ale Nunes') : (record.location || 'Casa do Ale Nunes');
+        const ranking = isCurrent ? calc.ranking : (record.ranking || []);
+        const tiedChamps = getCoChampions(ranking);
+        const champInd = isCurrent
+          ? (tiedChamps.length > 0 ? `${tiedChamps.map((p) => p.name).join(' & ')} (${tiedChamps[0].pts} pts • ${tiedChamps[0].j}/${tiedChamps[0].v})` : '—')
+          : (record.championIndividual || (tiedChamps.length > 0 ? `${tiedChamps.map((p) => p.name).join(' & ')} (${tiedChamps[0].pts} pts • ${tiedChamps[0].j}/${tiedChamps[0].v})` : '—'));
+        const champPair = isCurrent
+          ? (isDia
+            ? (tiedChamps.length > 0 ? tiedChamps.map((p) => p.name).join(' & ') : '—')
+            : (state.finalScoreA > state.finalScoreB && calc.finalTeamA.length === 2 ? calc.finalTeamA.join(' & ')
+              : state.finalScoreB > state.finalScoreA && calc.finalTeamB.length === 2 ? calc.finalTeamB.join(' & ') : 'Em andamento'))
+          : record.championPair;
+        const finalScore = isCurrent ? `${state.finalScoreA} × ${state.finalScoreB}` : record.finalScore;
+
+        body.innerHTML = `
+          <div class="text-center border-b border-cbaYellow/40 pb-2">
+            <div class="text-[11px] font-extrabold uppercase tracking-widest text-cbaYellow">CBA • Clube do Beach e Álcool</div>
+            <h3 class="font-display text-2xl text-white uppercase leading-tight mt-0.5">${title}</h3>
+            <p class="text-[11px] text-slate-300 font-semibold">${date} • ${loc}</p>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <div class="bg-cbaYellow/20 border border-cbaYellow rounded-2xl p-2.5 text-center">
+              <div class="text-[10px] font-extrabold uppercase text-cbaYellow">${tiedChamps.length > 1 ? '🥇 Campeões Gerais (Empate • Prêmio Dividido)' : '🥇 Campeão Geral Individual'}</div>
+              <div class="font-display text-lg text-white leading-tight">${champInd}</div>
+            </div>
+            ${!isDia ? `
+            <div class="bg-cbaTeal/25 border border-cbaTealLight/70 rounded-2xl p-2.5 text-center">
+              <div class="text-[10px] font-extrabold uppercase text-cbaYellow">👑 Dupla Campeã • Final ${finalScore}</div>
+              <div class="font-display text-lg text-white leading-tight">${champPair}</div>
+            </div>
+            ` : ''}
+          </div>
+          <div class="space-y-1">
+            ${ranking.slice(0, 8).map((p, i) => {
+              const effRank = getEffectiveRank(ranking, i);
+              const isChamp = effRank === 1;
+              const medal = effRank === 1 ? '🥇' : effRank === 2 ? '🥈' : effRank === 3 ? '🥉' : `${effRank}º`;
+              return `
+              <div class="flex items-center justify-between px-2.5 py-1 rounded-lg ${isChamp ? 'bg-cbaYellow/20' : 'bg-cbaBg/60'} text-xs">
+                <span class="font-bold ${isChamp ? 'text-cbaYellow' : 'text-white'}">${medal} ${p.name}</span>
+                <span class="font-extrabold text-cbaYellow">${p.pts} pts <span class="text-slate-400 font-semibold">(${p.j}/${p.v})</span></span>
+              </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        document.getElementById('printModal').classList.remove('hidden');
+      }
+
+      function renderRoster() {
+        const list = document.getElementById('rosterList');
+        const inactive = Array.isArray(state.inactivePlayers) ? state.inactivePlayers : [];
+        list.innerHTML = state.roster.map((name, idx) => {
+          const isActive = !inactive.includes(name);
+          const isFixed = DEFAULT_ROSTER.includes(name);
+          const genderTag = !isFixed
+            ? (isFemalePlayer(name)
+              ? `<span data-toggle-gender="${idx}" title="Toque para trocar para M" class="ml-1.5 px-1.5 py-0.5 rounded bg-pink-500/30 hover:bg-pink-500/50 text-pink-200 text-[10px] font-black cursor-pointer">♀ F</span>`
+              : `<span data-toggle-gender="${idx}" title="Toque para trocar para F" class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-500/30 hover:bg-sky-500/50 text-sky-200 text-[10px] font-black cursor-pointer">♂ M</span>`)
+            : '';
+          return `
+            <button data-toggle-player="${idx}" type="button" class="flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs font-bold cursor-pointer transition ${isActive ? 'bg-emerald-500/20 border-emerald-400/60 text-white' : 'bg-cbaBg/60 border-slate-600/50 text-slate-400 line-through'}">
+              <span class="truncate flex items-center">${name}${genderTag}</span>
+              <span class="ml-2 shrink-0">${isActive ? '✅' : '⬜'}</span>
+            </button>
+          `;
+        }).join('');
+        renderGuestHistoryList();
+      }
+
+      function renderGuestHistoryList() {
+        const container = document.getElementById('guestHistoryList');
+        if (!container) return;
+        const searchEl = document.getElementById('guestSearchInput');
+        const term = (searchEl ? searchEl.value : '').trim().toLowerCase();
+        const history = Array.isArray(state.guestHistory) ? state.guestHistory : [];
+        const filtered = history
+          .filter((g) => g && g.name && g.name.toLowerCase().includes(term))
+          .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<span class="text-[11px] text-slate-400 font-semibold">Nenhum convidado encontrado no histórico.</span>`;
+          return;
+        }
+        container.innerHTML = filtered.map((g) => {
+          const alreadyIn = state.roster.some((p) => p.toLowerCase() === g.name.toLowerCase());
+          const gLabel = g.gender === 'F' ? '♀ F' : '♂ M';
+          return `
+            <button data-add-from-history="${g.name}" type="button" ${alreadyIn ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${alreadyIn ? 'bg-slate-700/40 border-slate-600 text-slate-400 cursor-not-allowed' : 'bg-[#0d2d48] hover:bg-cbaTeal border-cbaTealLight/60 text-white cursor-pointer'}">
+              <span>${g.name}</span>
+              <span class="text-[10px] ${g.gender === 'F' ? 'text-pink-300' : 'text-sky-300'}">${gLabel}</span>
+              ${alreadyIn ? '<span class="text-[10px] text-emerald-300">✓</span>' : '<span class="text-cbaYellow">+</span>'}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderLocationHistoryList() {
+        const container = document.getElementById('locationHistoryList');
+        if (!container) return;
+        const searchEl = document.getElementById('locationSearchInput');
+        const rawTerm = (searchEl ? searchEl.value : '').trim();
+        const term = rawTerm.toLowerCase();
+        const history = Array.isArray(state.locationHistory) ? state.locationHistory : ['Casa do Ale Nunes'];
+        const filtered = history
+          .filter((l) => l && l.toLowerCase().includes(term))
+          .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+        const exactExists = rawTerm && history.some((l) => l.toLowerCase() === term);
+        const addBtnHtml = rawTerm && !exactExists
+          ? `<button data-add-location="${rawTerm.replace(/"/g, '&quot;')}" type="button" class="w-full px-2.5 py-1.5 rounded-xl bg-cbaYellow hover:bg-amber-300 text-cbaNavy font-extrabold text-xs text-center cursor-pointer">+ Salvar e usar "${rawTerm}"</button>`
+          : '';
+
+        if (filtered.length === 0) {
+          container.innerHTML = addBtnHtml || `<span class="text-[11px] text-slate-400 font-semibold">Nenhum local encontrado para essa busca.</span>`;
+          return;
+        }
+        container.innerHTML = addBtnHtml + filtered.map((loc) => {
+          const isSelected = (state.location || '').toLowerCase() === loc.toLowerCase();
+          const isDefault = loc.toLowerCase() === 'casa do ale nunes';
+          const safeLoc = loc.replace(/"/g, '&quot;');
+          return `
+            <div class="inline-flex items-center rounded-lg border overflow-hidden transition ${isSelected ? 'bg-cbaYellow text-cbaNavy border-cbaYellow' : 'bg-[#0d2d48] border-cbaTealLight/60 text-white'}">
+              <button data-select-location="${safeLoc}" type="button" class="px-2.5 py-1 text-xs font-bold flex items-center gap-1 cursor-pointer ${isSelected ? 'hover:bg-amber-300' : 'hover:bg-cbaTeal'}">
+                <span>📍 ${loc}</span>
+              </button>
+              ${!isDefault ? `<button data-delete-location="${safeLoc}" type="button" title="Apagar local salvo" class="px-1.5 py-1 text-[11px] font-black border-l ${isSelected ? 'border-cbaNavy/20 text-red-700 hover:bg-red-500 hover:text-white' : 'border-cbaTealLight/30 text-rose-300 hover:bg-red-600 hover:text-white'} cursor-pointer">×</button>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderMatches();
+        renderRankingAndFinal();
+        updateStickyTop();
+      }
+
+      function updateStickyTop() {
+        const header = document.querySelector('header');
+        if (header) {
+          document.documentElement.style.setProperty('--sticky-top', `${header.offsetHeight + 12}px`);
+        }
+      }
+      window.addEventListener('resize', updateStickyTop);
+
+      // Drag da Caixa Flutuante (mouse e toque no iPad/iPhone)
+      const floatingEl = document.getElementById('floatingOverlay');
+      const floatingHeader = document.getElementById('floatingHeader');
+      const floatingResizeHandle = document.getElementById('floatingResizeHandle');
+      let drag = null;
+      let resizeDrag = null;
+      let pinchStart = null;
+
+      function setFloatingWidth(w) {
+        const clamped = Math.min(Math.max(240, w), Math.min(window.innerWidth * 0.96, 980));
+        floatingEl.style.width = `${clamped}px`;
+      }
+
+      floatingHeader.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        floatingHeader.setPointerCapture(e.pointerId);
+        const rect = floatingEl.getBoundingClientRect();
+        drag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+      });
+      floatingHeader.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        e.preventDefault();
+        const maxX = window.innerWidth - floatingEl.offsetWidth - 4;
+        const maxY = window.innerHeight - floatingEl.offsetHeight - 4;
+        const x = Math.min(Math.max(4, e.clientX - drag.dx), Math.max(4, maxX));
+        const y = Math.min(Math.max(4, e.clientY - drag.dy), Math.max(4, maxY));
+        floatingEl.style.left = `${x}px`;
+        floatingEl.style.top = `${y}px`;
+        floatingEl.style.right = 'auto';
+        floatingEl.style.bottom = 'auto';
+      });
+      floatingHeader.addEventListener('pointerup', () => { drag = null; });
+      floatingHeader.addEventListener('pointercancel', () => { drag = null; });
+
+      // Redimensionar arrastando o canto inferior direito
+      floatingResizeHandle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        floatingResizeHandle.setPointerCapture(e.pointerId);
+        resizeDrag = { startX: e.clientX, startW: floatingEl.getBoundingClientRect().width };
+      });
+      floatingResizeHandle.addEventListener('pointermove', (e) => {
+        if (!resizeDrag) return;
+        e.preventDefault();
+        setFloatingWidth(resizeDrag.startW + (e.clientX - resizeDrag.startX));
+      });
+      floatingResizeHandle.addEventListener('pointerup', () => { resizeDrag = null; });
+      floatingResizeHandle.addEventListener('pointercancel', () => { resizeDrag = null; });
+
+      // Redimensionar com pinça (2 dedos) no iPad/iPhone
+      floatingEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStart = { dist: Math.hypot(dx, dy), width: floatingEl.getBoundingClientRect().width };
+        }
+      }, { passive: true });
+      floatingEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStart) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (pinchStart.dist > 0) {
+            setFloatingWidth(pinchStart.width * (dist / pinchStart.dist));
+          }
+        }
+      }, { passive: true });
+      floatingEl.addEventListener('touchend', () => { pinchStart = null; });
+
+      document.getElementById('shrinkFloatingBtn').addEventListener('click', () => {
+        setFloatingWidth(floatingEl.getBoundingClientRect().width - 60);
+      });
+      document.getElementById('growFloatingBtn').addEventListener('click', () => {
+        setFloatingWidth(floatingEl.getBoundingClientRect().width + 60);
+      });
+
+      const toggleRankingOnlyBtn = document.getElementById('toggleRankingOnlyBtn');
+      toggleRankingOnlyBtn.addEventListener('click', () => {
+        const isOnly = document.body.classList.toggle('ranking-only');
+        toggleRankingOnlyBtn.textContent = isOnly ? '↙ Expandir Jogos' : '📊 Só Ranking';
+        updateStickyTop();
+      });
+
+      // Filtro de rodadas (Todas, 1ª, 2ª...)
+      document.getElementById('roundPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-round]');
+        if (!btn) return;
+        state.roundFilter = btn.dataset.round;
+        renderMatches();
+      });
+
+      // Botões − / + dos placares das rodadas
+      document.getElementById('matchesContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-score]');
+        if (!btn) return;
+        if (!ensureNotLocked()) return;
+        const [idStr, side, deltaStr] = btn.dataset.score.split(':');
+        const match = state.matches.find((m) => String(m.id) === idStr);
+        if (!match) return;
+        const delta = Number(deltaStr) || 0;
+        if (side === 'a') {
+          match.scoreA = Math.max(0, (match.scoreA || 0) + delta);
+        } else if (side === 'b') {
+          match.scoreB = Math.max(0, (match.scoreB || 0) + delta);
+        }
+        saveLocal();
+        renderMatches();
+        renderRankingAndFinal();
+      });
+
+      // Botões − / + da Grande Final
+      const updateFinalScore = (side, delta) => {
+        if (!ensureNotLocked()) return;
+        if (side === 'a') {
+          state.finalScoreA = Math.max(0, (state.finalScoreA || 0) + delta);
+        } else {
+          state.finalScoreB = Math.max(0, (state.finalScoreB || 0) + delta);
+        }
+        saveLocal();
+        renderRankingAndFinal();
+      };
+      document.getElementById('finalAMinus').addEventListener('click', () => updateFinalScore('a', -1));
+      document.getElementById('finalAPlus').addEventListener('click', () => updateFinalScore('a', 1));
+      document.getElementById('finalBMinus').addEventListener('click', () => updateFinalScore('b', -1));
+      document.getElementById('finalBPlus').addEventListener('click', () => updateFinalScore('b', 1));
+
+      // Troca de Modo (Torneio <-> Dia a Dia)
+      document.getElementById('modeTorneioBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        state.mode = 'torneio';
+        saveLocal();
+        renderHeader();
+        drawPipCanvas();
+      });
+      document.getElementById('modeDiaBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        state.mode = 'dia';
+        saveLocal();
+        renderHeader();
+        drawPipCanvas();
+      });
+
+      // Controles de título, data, bônus e dados flutuantes
+      document.getElementById('ordinalSelect').addEventListener('change', (e) => {
+        if (!ensureNotLocked()) return;
+        state.ordinal = e.target.value;
+        saveLocal();
+        renderHeader();
+        drawPipCanvas();
+      });
+      document.getElementById('torneioDateInput').addEventListener('change', (e) => {
+        if (!ensureNotLocked()) return;
+        const br = fromIsoDate(e.target.value);
+        if (br) {
+          state.date = br;
+          saveLocal();
+          renderHeader();
+          drawPipCanvas();
+        }
+      });
+      document.getElementById('dateInput').addEventListener('change', (e) => {
+        if (!ensureNotLocked()) return;
+        const br = fromIsoDate(e.target.value);
+        if (br) {
+          state.date = br;
+          saveLocal();
+          renderHeader();
+          drawPipCanvas();
+        }
+      });
+
+      // Controle de Local (editável na mão + lupa de histórico)
+      const saveLocation = (val) => {
+        const trimmed = (val || '').trim();
+        if (!trimmed) return;
+        state.location = trimmed;
+        if (!Array.isArray(state.locationHistory)) state.locationHistory = ['Casa do Ale Nunes'];
+        if (!state.locationHistory.some((l) => l.toLowerCase() === trimmed.toLowerCase())) {
+          state.locationHistory.push(trimmed);
+        }
+        saveLocal();
+        renderHeader();
+        drawPipCanvas();
+        renderLocationHistoryList();
+      };
+      document.getElementById('locationInput').addEventListener('change', (e) => {
+        if (!ensureNotLocked()) {
+          e.target.value = state.location || 'Casa do Ale Nunes';
+          return;
+        }
+        saveLocation(e.target.value);
+      });
+      document.getElementById('locationInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.target.blur();
+        }
+      });
+      document.getElementById('geoLocationBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        if (!navigator.geolocation) {
+          showToast('📡 Seu navegador não suporta geolocalização.');
+          return;
+        }
+        const btn = document.getElementById('geoLocationBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳';
+        showToast('📡 Buscando sua localização...');
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const { latitude, longitude } = pos.coords;
+            let placeName = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+            try {
+              const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`, {
+                headers: { 'Accept-Language': 'pt-BR' }
+              });
+              if (res.ok) {
+                const data = await res.json();
+                const addr = data.address || {};
+                const main = addr.amenity || addr.leisure || addr.road || addr.suburb || addr.neighbourhood;
+                const city = addr.city || addr.town || addr.village || '';
+                if (main && city) {
+                  placeName = `${main}, ${city}`;
+                } else if (main) {
+                  placeName = main;
+                } else if (data.display_name) {
+                  placeName = data.display_name.split(',').slice(0, 2).join(',').trim();
+                }
+              }
+            } catch (e) {}
+            saveLocation(placeName);
+            document.getElementById('locationInput').value = placeName;
+            const mapsLink = document.getElementById('openGoogleMapsLink');
+            if (mapsLink) {
+              mapsLink.href = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+            showToast(`📍 Localização atual: ${placeName}`);
+          },
+          () => {
+            btn.disabled = false;
+            btn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+            showToast('⚠️ Permissão de localização negada ou indisponível.');
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+      document.getElementById('toggleLocationSearchBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const panel = document.getElementById('locationSearchPanel');
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) {
+          renderLocationHistoryList();
+          document.getElementById('locationSearchInput').focus();
+        }
+      });
+      document.getElementById('locationSearchInput').addEventListener('input', renderLocationHistoryList);
+      document.getElementById('locationHistoryList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-location]');
+        if (delBtn) {
+          e.stopPropagation();
+          if (!ensureNotLocked()) return;
+          const locToDelete = delBtn.dataset.deleteLocation;
+          state.locationHistory = (state.locationHistory || []).filter(
+            (l) => l.toLowerCase() !== locToDelete.toLowerCase()
+          );
+          if ((state.location || '').toLowerCase() === locToDelete.toLowerCase()) {
+            state.location = state.locationHistory[0] || 'Casa do Ale Nunes';
+            document.getElementById('locationInput').value = state.location;
+          }
+          saveLocal();
+          renderHeader();
+          drawPipCanvas();
+          renderLocationHistoryList();
+          showToast(`🗑️ Local removido: ${locToDelete}`);
+          return;
+        }
+        const addBtn = e.target.closest('[data-add-location]');
+        if (addBtn) {
+          if (!ensureNotLocked()) return;
+          const loc = addBtn.dataset.addLocation;
+          saveLocation(loc);
+          document.getElementById('locationInput').value = loc;
+          document.getElementById('locationSearchInput').value = '';
+          document.getElementById('locationSearchPanel').classList.add('hidden');
+          showToast(`📍 Local salvo e selecionado: ${loc}`);
+          return;
+        }
+        const btn = e.target.closest('[data-select-location]');
+        if (!btn) return;
+        if (!ensureNotLocked()) return;
+        const loc = btn.dataset.selectLocation;
+        saveLocation(loc);
+        document.getElementById('locationInput').value = loc;
+        document.getElementById('locationSearchPanel').classList.add('hidden');
+        showToast(`📍 Local alterado para: ${loc}`);
+      });
+      document.addEventListener('click', (e) => {
+        const panel = document.getElementById('locationSearchPanel');
+        if (panel && !panel.classList.contains('hidden') && !e.target.closest('#locationSearchPanel') && !e.target.closest('#toggleLocationSearchBtn')) {
+          panel.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('bonusSelect').addEventListener('change', (e) => {
+        if (!ensureNotLocked()) return;
+        state.bonus = Number(e.target.value) || 0;
+        saveLocal();
+        renderHeader();
+        renderRankingAndFinal();
+      });
+      document.getElementById('floatingDataSelect').addEventListener('change', (e) => {
+        state.floatingMode = e.target.value;
+        saveLocal();
+        drawPipCanvas();
+      });
+      document.getElementById('lockBtn').addEventListener('click', () => {
+        state.isLocked = !state.isLocked;
+        renderHeader();
+        showToast(state.isLocked ? '🔒 Tela travada para evitar toques acidentais!' : '🔓 Tela destravada!');
+      });
+      document.getElementById('openResetBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        document.getElementById('resetModal').classList.remove('hidden');
+      });
+      // Controles do Elenco (Adicionar convidado, histórico com lupa, ativar/desativar, gênero M/F, restaurar 9 oficiais)
+      document.getElementById('toggleGuestSearchBtn').addEventListener('click', () => {
+        const panel = document.getElementById('guestSearchPanel');
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) {
+          renderGuestHistoryList();
+          document.getElementById('guestSearchInput').focus();
+        }
+      });
+      document.getElementById('guestSearchInput').addEventListener('input', renderGuestHistoryList);
+      document.getElementById('guestHistoryList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-add-from-history]');
+        if (!btn || btn.disabled) return;
+        if (!ensureNotLocked()) return;
+        const name = btn.dataset.addFromHistory;
+        const saved = (state.guestHistory || []).find((g) => g.name.toLowerCase() === name.toLowerCase());
+        const gender = saved ? saved.gender : 'M';
+        if (state.roster.some((p) => p.toLowerCase() === name.toLowerCase())) return;
+        state.roster.push(name);
+        state.roster.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        state.guestGenders[name] = gender;
+        saveLocal();
+        renderRoster();
+        showToast(`✅ ${name} (${gender === 'F' ? '♀ F' : '♂ M'}) readicionado do histórico!`);
+      });
+
+      document.getElementById('addPlayerBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        const input = document.getElementById('newPlayerInput');
+        const gender = document.getElementById('newPlayerGender').value || 'M';
+        const name = input.value.trim();
+        if (!name) return;
+        if (state.roster.some((p) => p.toLowerCase() === name.toLowerCase())) {
+          showToast('Esse jogador já está no elenco!');
+          return;
+        }
+        state.roster.push(name);
+        state.roster.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        state.guestGenders[name] = gender;
+        if (!Array.isArray(state.guestHistory)) state.guestHistory = [];
+        const existing = state.guestHistory.find((g) => g.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          existing.gender = gender;
+        } else {
+          state.guestHistory.push({ name, gender });
+        }
+        input.value = '';
+        saveLocal();
+        renderRoster();
+        showToast(`✅ ${name} (${gender === 'F' ? '♀ F' : '♂ M'}) adicionado ao elenco!`);
+      });
+      document.getElementById('rosterList').addEventListener('click', (e) => {
+        const genderEl = e.target.closest('[data-toggle-gender]');
+        if (genderEl) {
+          e.stopPropagation();
+          if (!ensureNotLocked()) return;
+          const idx = Number(genderEl.dataset.toggleGender);
+          const name = state.roster[idx];
+          if (name && !DEFAULT_ROSTER.includes(name)) {
+            const newGender = isFemalePlayer(name) ? 'M' : 'F';
+            state.guestGenders[name] = newGender;
+            const existing = (state.guestHistory || []).find((g) => g.name.toLowerCase() === name.toLowerCase());
+            if (existing) existing.gender = newGender;
+            saveLocal();
+            renderRoster();
+          }
+          return;
+        }
+        const playerBtn = e.target.closest('[data-toggle-player]');
+        if (playerBtn) {
+          if (!ensureNotLocked()) return;
+          const idx = Number(playerBtn.dataset.togglePlayer);
+          const name = state.roster[idx];
+          if (!name) return;
+          if (!Array.isArray(state.inactivePlayers)) state.inactivePlayers = [];
+          if (state.inactivePlayers.includes(name)) {
+            state.inactivePlayers = state.inactivePlayers.filter((p) => p !== name);
+          } else {
+            state.inactivePlayers.push(name);
+          }
+          saveLocal();
+          renderRoster();
+          renderRankingAndFinal();
+        }
+      });
+      document.getElementById('restoreRosterBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        state.roster = [...DEFAULT_ROSTER];
+        state.inactivePlayers = [];
+        state.guestGenders = {};
+        saveLocal();
+        renderRoster();
+        renderRankingAndFinal();
+        showToast('↺ Os 9 jogadores oficiais foram restaurados (convidados mantidos na lupa 🔍)!');
+      });
+
+      const pipBtnEl = document.getElementById('pipBtn');
+      if (pipBtnEl) pipBtnEl.addEventListener('click', togglePip);
+      document.getElementById('closeFloatingBtn').addEventListener('click', () => {
+        floatingEl.classList.add('hidden');
+        document.body.classList.remove('pip-focus');
+      });
+      document.getElementById('openPrintBtn').addEventListener('click', () => openPrintCard(null));
+      document.getElementById('openHistoryBtn').addEventListener('click', () => {
+        renderHistory();
+        document.getElementById('historyModal').classList.remove('hidden');
+      });
+
+      document.getElementById('historyList').addEventListener('click', (e) => {
+        const viewBtn = e.target.closest('[data-view-card]');
+        if (viewBtn) {
+          const rec = historyList.find((h) => h.id === viewBtn.dataset.viewCard);
+          if (rec) {
+            document.getElementById('historyModal').classList.add('hidden');
+            openPrintCard(rec);
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-history]');
+        if (delBtn) {
+          const rec = historyList.find((h) => h.id === delBtn.dataset.deleteHistory);
+          if (rec) {
+            pendingDeleteHistoryId = rec.id;
+            document.getElementById('deleteHistoryLabel').textContent = `${rec.title} • ${rec.date}`;
+            document.getElementById('adminPassInput').value = '';
+            document.getElementById('deleteHistoryModal').classList.remove('hidden');
+          }
+        }
+      });
+
+      document.getElementById('confirmDeleteHistoryBtn').addEventListener('click', async () => {
+        const pass = document.getElementById('adminPassInput').value.trim();
+        if (pass !== ADMIN_PASS) {
+          showToast('🔒 Senha incorreta!');
+          return;
+        }
+        if (pendingDeleteHistoryId) {
+          const rec = historyList.find((h) => h.id === pendingDeleteHistoryId);
+          historyList = historyList.filter((h) => h.id !== pendingDeleteHistoryId);
+          pendingDeleteHistoryId = null;
+          saveHistory();
+          pushHistoryFirebase();
+          renderHistory();
+
+          if (rec && state.sheetUrl) {
+            try {
+              await fetch(state.sheetUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'delete',
+                  date: rec.date,
+                  event: rec.title
+                })
+              });
+              showToast('🗑️ Removido do Histórico e da Planilha!');
+            } catch (e) {
+              showToast('🗑️ Removido do app (falha ao apagar na Planilha)');
+            }
+          } else {
+            showToast('🗑️ Registro removido do Histórico!');
+          }
+        }
+        document.getElementById('deleteHistoryModal').classList.add('hidden');
+      });
+      document.getElementById('openPlayersBtn').addEventListener('click', () => {
+        renderRoster();
+        document.getElementById('playersModal').classList.remove('hidden');
+      });
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('dbUrlInput').value = state.dbUrl || DEFAULT_DB_URL;
+        document.getElementById('sheetUrlInput').value = state.sheetUrl || DEFAULT_SHEET_URL;
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+
+      function addExtraRounds(extraCount) {
+        const activePlayers = state.roster.filter((p) => !(state.inactivePlayers || []).includes(p));
+        if (activePlayers.length < 4) {
+          showToast('Mínimo de 4 jogadores ativos para adicionar rodadas!');
+          return;
+        }
+        const total = activePlayers.length;
+        const slotsPerRound = Math.floor(total / 4) * 4;
+        const hasWomen = activePlayers.some(isFemalePlayer);
+
+        // Calcula o histórico atual de jogos, folgas e duplas para manter justiça e evitar repetições
+        const playCount = {};
+        const byeCount = {};
+        activePlayers.forEach((p) => { playCount[p] = 0; byeCount[p] = 0; });
+
+        const pairCount = {};
+        const pairKey = (a, b) => [a, b].sort((x, y) => x.localeCompare(y, 'pt-BR')).join('||');
+        const getPairCount = (a, b) => pairCount[pairKey(a, b)] || 0;
+        const incPairCount = (a, b) => {
+          const k = pairKey(a, b);
+          pairCount[k] = (pairCount[k] || 0) + 1;
+        };
+
+        let lastRound = 0;
+        let nextId = 1;
+        let maxCycle = 0;
+        state.matches.forEach((m) => {
+          if (m.round > lastRound) lastRound = m.round;
+          if (m.id >= nextId) nextId = m.id + 1;
+          if (m.extraCycle && m.extraCycle > maxCycle) maxCycle = m.extraCycle;
+          [...m.teamA, ...m.teamB].forEach((p) => {
+            if (playCount[p] !== undefined) playCount[p] += 1;
+          });
+          if (m.teamA.length === 2) incPairCount(m.teamA[0], m.teamA[1]);
+          if (m.teamB.length === 2) incPairCount(m.teamB[0], m.teamB[1]);
+          if (m.bye) {
+            m.bye.split(',').map((s) => s.trim()).forEach((p) => {
+              if (byeCount[p] !== undefined) byeCount[p] += 1;
+            });
+          }
+        });
+
+        for (let r = 1; r <= extraCount; r++) {
+          const roundNum = lastRound + r;
+          let active = [];
+          let resting = [];
+
+          if (!hasWomen) {
+            const sortedByFairness = [...activePlayers].sort((a, b) => {
+              if (playCount[a] !== playCount[b]) return playCount[a] - playCount[b];
+              if (byeCount[b] !== byeCount[a]) return byeCount[b] - byeCount[a];
+              return Math.random() - 0.5;
+            });
+            active = sortedByFairness.slice(0, slotsPerRound);
+            resting = sortedByFairness.slice(slotsPerRound);
+          } else {
+            const womenFair = activePlayers.filter(isFemalePlayer).sort((a, b) => {
+              if (playCount[a] !== playCount[b]) return playCount[a] - playCount[b];
+              if (byeCount[b] !== byeCount[a]) return byeCount[b] - byeCount[a];
+              return Math.random() - 0.5;
+            });
+            const menFair = activePlayers.filter((p) => !isFemalePlayer(p)).sort((a, b) => {
+              if (playCount[a] !== playCount[b]) return playCount[a] - playCount[b];
+              if (byeCount[b] !== byeCount[a]) return byeCount[b] - byeCount[a];
+              return Math.random() - 0.5;
+            });
+            const numPairsNeeded = slotsPerRound / 2;
+            const womenToPlay = Math.min(numPairsNeeded, womenFair.length);
+            const menToPlay = Math.min(slotsPerRound - womenToPlay, menFair.length);
+            const finalWomenToPlay = womenToPlay + Math.max(0, slotsPerRound - womenToPlay - menToPlay);
+            active = [...womenFair.slice(0, finalWomenToPlay), ...menFair.slice(0, menToPlay)];
+            resting = [...womenFair.slice(finalWomenToPlay), ...menFair.slice(menToPlay)];
+          }
+
+          active.forEach((p) => { playCount[p] += 1; });
+          resting.forEach((p) => { byeCount[p] += 1; });
+          const bye = resting.length > 0 ? resting.join(', ') : null;
+          let pairs = [];
+
+          if (!hasWomen) {
+            const pool = [...active].sort(() => Math.random() - 0.5);
+            while (pool.length >= 2) {
+              const p1 = pool.shift();
+              let bestIdx = 0;
+              let bestScore = Infinity;
+              pool.forEach((candidate, idx) => {
+                const c = getPairCount(p1, candidate);
+                if (c < bestScore) { bestScore = c; bestIdx = idx; }
+              });
+              const p2 = pool.splice(bestIdx, 1)[0];
+              incPairCount(p1, p2);
+              pairs.push([p1, p2]);
+            }
+          } else {
+            const wPool = active.filter(isFemalePlayer).sort(() => Math.random() - 0.5);
+            const mPool = active.filter((p) => !isFemalePlayer(p)).sort(() => Math.random() - 0.5);
+            while (wPool.length > 0 && mPool.length > 0) {
+              const w = wPool.pop();
+              let bestIdx = 0;
+              let bestScore = Infinity;
+              mPool.forEach((m, idx) => {
+                const c = getPairCount(w, m);
+                if (c < bestScore) { bestScore = c; bestIdx = idx; }
+              });
+              const m = mPool.splice(bestIdx, 1)[0];
+              incPairCount(w, m);
+              pairs.push([w, m]);
+            }
+            while (mPool.length >= 2) {
+              const p1 = mPool.pop();
+              const p2 = mPool.pop();
+              incPairCount(p1, p2);
+              pairs.push([p1, p2]);
+            }
+            while (wPool.length >= 2) {
+              const p1 = wPool.pop();
+              const p2 = wPool.pop();
+              incPairCount(p1, p2);
+              pairs.push([p1, p2]);
+            }
+          }
+
+          for (let i = 0; i + 1 < pairs.length; i += 2) {
+            state.matches.push({
+              id: nextId++,
+              round: roundNum,
+              teamA: pairs[i],
+              teamB: pairs[i + 1],
+              scoreA: 0,
+              scoreB: 0,
+              bye,
+              isExtra: true,
+              extraCycle: maxCycle + 1
+            });
+          }
+        }
+
+        state.roundFilter = 'all';
+        saveLocal();
+        renderAll();
+        showToast(`➕ +${extraCount} rodada(s) extra(s) adicionada(s)!`);
+      }
+
+      document.getElementById('addExtraRoundsBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        const activePlayers = state.roster.filter((p) => !(state.inactivePlayers || []).includes(p));
+        const count = activePlayers.length;
+        const slots = Math.floor(count / 4) * 4;
+        const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+        const fairExtra = slots > 0 ? count / gcd(count, slots) : 1;
+        // Garante que nunca adicione menos de 1 ciclo justo completo
+        addExtraRounds(Math.max(1, fairExtra));
+      });
+
+      document.getElementById('removeExtraRoundBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        const extraMatches = state.matches.filter((m) => m.isExtra);
+        if (extraMatches.length === 0) return;
+
+        // Agrupa pelo último extraCycle existente; se algum jogo antigo não tiver, remove todos os extras juntos
+        const cycles = extraMatches.map((m) => Number(m.extraCycle) || 0);
+        const lastCycle = Math.max(...cycles);
+
+        if (lastCycle > 0) {
+          state.matches = state.matches.filter((m) => !(m.isExtra && (Number(m.extraCycle) || 0) === lastCycle));
+          showToast('🗑️ Último ciclo extra removido por completo!');
+        } else {
+          state.matches = state.matches.filter((m) => !m.isExtra);
+          showToast('🗑️ Ciclo extra removido por completo!');
+        }
+
+        state.roundFilter = 'all';
+        saveLocal();
+        renderAll();
+      });
+
+      document.getElementById('generateScheduleBtn').addEventListener('click', () => {
+        if (!ensureNotLocked()) return;
+        const activePlayers = state.roster.filter((p) => !(state.inactivePlayers || []).includes(p));
+        if (activePlayers.length < 4) {
+          showToast('Selecione pelo menos 4 jogadores para sortear!');
+          return;
+        }
+        const roundsSel = document.getElementById('roundsCountSelect');
+        const forcedRounds = roundsSel ? roundsSel.value : 'auto';
+        state.matches = buildSchedule(activePlayers, forcedRounds);
+        state.finalScoreA = 0;
+        state.finalScoreB = 0;
+        state.randomSeedOrder = [...activePlayers].sort(() => Math.random() - 0.5);
+        state.roundFilter = 'all';
+        saveLocal();
+        document.getElementById('playersModal').classList.add('hidden');
+        renderAll();
+        showToast(`🎲 Sorteio gerado: ${activePlayers.length} jogadores • ${forcedRounds === 'auto' ? 'Automático' : forcedRounds + ' rodadas'}!`);
+      });
+
+      document.getElementById('saveDayBtn').addEventListener('click', async () => {
+        if (!ensureNotLocked()) return;
+        const { ranking, finalTeamA, finalTeamB } = computeRanking();
+        const tiedChamps = getCoChampions(ranking);
+        const champNames = tiedChamps.map((p) => p.name);
+        const champIndLabel = tiedChamps.length > 0
+          ? `${champNames.join(' & ')} (${tiedChamps[0].pts} pts • ${tiedChamps[0].j}/${tiedChamps[0].v})`
+          : '—';
+        const isDia = state.mode === 'dia';
+        const champPair = isDia
+          ? (champNames.length > 0 ? champNames.join(' & ') : '—')
+          : (state.finalScoreA > state.finalScoreB && finalTeamA.length === 2 ? finalTeamA.join(' & ')
+            : state.finalScoreB > state.finalScoreA && finalTeamB.length === 2 ? finalTeamB.join(' & ') : (champNames.length > 0 ? champNames.join(' & ') : '—'));
+        historyList.unshift({
+          id: `DAY-${Date.now()}`,
+          title: getCurrentTitle(),
+          date: state.date,
+          location: state.location || 'Casa do Ale Nunes',
+          mode: state.mode,
+          bonus: state.bonus,
+          championIndividual: champIndLabel,
+          championPair: champPair,
+          finalScore: isDia ? 'Sem final' : `${state.finalScoreA} × ${state.finalScoreB}`,
+          ranking
+        });
+        state.dirty = false;
+        saveHistory();
+        pushHistoryFirebase();
+        saveLocal(false);
+
+        if (state.sheetUrl) {
+          try {
+            const eventTitle = getCurrentTitle();
+            const rows = ranking.map((p, idx) => {
+              const isChamp = champNames.includes(p.name);
+              return {
+                date: state.date,
+                event: eventTitle,
+                player: p.name,
+                pts: p.pts,
+                j: p.j,
+                v: p.v,
+                sg: p.sg,
+                tag: isChamp
+                  ? (champNames.length > 1 ? 'Campeão Geral (Dividido)' : 'Campeão Geral')
+                  : (idx < 4 ? 'Finalista' : '')
+              };
+            });
+            await fetch(state.sheetUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ rows })
+            });
+            showToast('💾 Salvo no app e enviado para a Planilha!');
+            return;
+          } catch (e) {
+            showToast('💾 Salvo no app (falha ao enviar p/ Planilha)');
+            return;
+          }
+        }
+        showToast('💾 Dia salvo no Histórico!');
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.matches.forEach((m) => { m.scoreA = 0; m.scoreB = 0; });
+        state.finalScoreA = 0;
+        state.finalScoreB = 0;
+        state.randomSeedOrder = state.roster.filter((p) => !(state.inactivePlayers || []).includes(p)).sort(() => Math.random() - 0.5);
+        state.dirty = false;
+        saveLocal();
+        document.getElementById('resetModal').classList.add('hidden');
+        renderAll();
+        showToast('🔄 Placares zerados!');
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.dbUrl = document.getElementById('dbUrlInput').value.trim() || DEFAULT_DB_URL;
+        state.sheetUrl = document.getElementById('sheetUrlInput').value.trim();
+        saveLocal(false);
+        document.getElementById('settingsModal').classList.add('hidden');
+        pullFirebase();
+        showToast(state.sheetUrl ? '✓ Configurações e Planilha salvas!' : '✓ Configurações salvas!');
+      });
+      document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+        document.getElementById('dbUrlInput').value = DEFAULT_DB_URL;
+        document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL;
+      });
+
+      document.getElementById('logoBtn').addEventListener('click', () => document.getElementById('logoFileInput').click());
+      document.getElementById('logoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('customLogoImg').src = reader.result;
+          document.getElementById('customLogoImg').classList.remove('hidden');
+          document.getElementById('defaultCbaLogo').classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.add('hidden'));
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (state.dirty) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      // Inicialização
+      const ordinalSelectEl = document.getElementById('ordinalSelect');
+      if (ordinalSelectEl) {
+        ordinalSelectEl.innerHTML = Array.from({ length: 100 }, (_, i) => `<option value="${i + 1}º">${i + 1}º</option>`).join('');
+      }
+      loadState();
+      loadHistory();
+      renderAll();
+      pullFirebase();
+      pullHistoryFirebase();
+      setInterval(pullFirebase, 3000);
+      setInterval(pullHistoryFirebase, 8000);
+    });
+  </script>
+</body>
+</html>
