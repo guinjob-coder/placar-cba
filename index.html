@@ -662,7 +662,6 @@
         if (!state.locationHistory.some((l) => l.toLowerCase() === state.location.toLowerCase())) {
           state.locationHistory.push(state.location);
         }
-        // Garante que qualquer convidado já no elenco atual também esteja no histórico
         state.roster.forEach((p) => {
           if (!DEFAULT_ROSTER.includes(p) && !state.guestHistory.some((g) => g.name.toLowerCase() === p.toLowerCase())) {
             state.guestHistory.push({ name: p, gender: state.guestGenders[p] || 'M' });
@@ -837,7 +836,6 @@
           setLiveBadge('online');
           if (!remote || typeof remote !== 'object') return;
 
-          // Sempre mescla locais e convidados entre aparelhos, mesmo sem mudar o placar
           let metaChanged = false;
           if (Array.isArray(remote.locationHistory)) {
             if (!Array.isArray(state.locationHistory)) state.locationHistory = ['Casa do Ale Nunes'];
@@ -904,16 +902,13 @@
           if (forcedRounds && forcedRounds !== 'auto') return Number(forcedRounds);
           const slots = Math.floor(count / 4) * 4;
           if (slots <= 0) return 0;
-          // Menor número de rodadas em que TODOS jogam exatamente a mesma quantidade de jogos
           const minEqualRounds = count / gcd(count, slots);
-          // Casos oficiais com ótimo número de jogos por jogador:
-          if (count === 4) return 3; // 3 jogos cada (combinações únicas)
-          if (count === 5) return 5; // 4 jogos cada (1 folga)
-          if (count === 6) return 6; // 4 jogos cada (2 folgas)
-          if (count === 7) return 7; // 4 jogos cada (3 folgas)
-          if (count === 8) return 7; // 7 jogos cada (sem folga)
-          if (count === 9) return 9; // 8 jogos cada (1 folga)
-          // Para 10+ jogadores, evita gerar apenas 1 ou 2 rodadas
+          if (count === 4) return 3;
+          if (count === 5) return 5;
+          if (count === 6) return 6;
+          if (count === 7) return 7;
+          if (count === 8) return 7;
+          if (count === 9) return 9;
           if (minEqualRounds < 4) {
             return minEqualRounds * Math.ceil(4 / minEqualRounds);
           }
@@ -941,7 +936,6 @@
         const matches = [];
         let id = 1;
 
-        // Caso exato: 4 jogadores -> 3 combinações únicas (nunca repete dupla em 3 rodadas)
         if (total === 4) {
           const [a, b, c, d] = [...players].sort(() => Math.random() - 0.5);
           const uniqueCombos = [
@@ -970,7 +964,6 @@
           let resting = [];
 
           if (!hasWomen) {
-            // Ordena dando prioridade para quem JOGOU MENOS (e folgou mais)
             const sortedByFairness = [...players].sort((a, b) => {
               if (playCount[a] !== playCount[b]) return playCount[a] - playCount[b];
               if (byeCount[b] !== byeCount[a]) return byeCount[b] - byeCount[a];
@@ -979,7 +972,6 @@
             active = sortedByFairness.slice(0, slotsPerRound);
             resting = sortedByFairness.slice(slotsPerRound);
           } else {
-            // Equilibra mulheres e homens separadamente p/ garantir Dupla Mista (ex.: 2M + 2H)
             const womenFair = players.filter(isFemalePlayer).sort((a, b) => {
               if (playCount[a] !== playCount[b]) return playCount[a] - playCount[b];
               if (byeCount[b] !== byeCount[a]) return byeCount[b] - byeCount[a];
@@ -994,8 +986,6 @@
             const numPairsNeeded = slotsPerRound / 2;
             const womenToPlay = Math.min(numPairsNeeded, womenFair.length);
             const menToPlay = Math.min(slotsPerRound - womenToPlay, menFair.length);
-
-            // Se ainda faltarem vagas (ex.: mais mulheres que homens), completa com mulheres
             const finalWomenToPlay = womenToPlay + Math.max(0, slotsPerRound - womenToPlay - menToPlay);
 
             active = [
@@ -1033,7 +1023,6 @@
               pairs.push([p1, p2]);
             }
           } else {
-            // Regra de Dupla Mista minimizando repetição de duplas
             const wPool = active.filter(isFemalePlayer).sort(() => Math.random() - 0.5);
             const mPool = active.filter((p) => !isFemalePlayer(p)).sort(() => Math.random() - 0.5);
 
@@ -1121,7 +1110,6 @@
         };
         const groupSorted = Object.values(map).map((x) => ({ ...x })).sort(allZero ? preGameSort : sortFn);
 
-        // Regra de Final em Dupla Mista (se houver pelo menos 2 mulheres e 2 homens)
         const topWomen = groupSorted.filter((p) => isFemalePlayer(p.name));
         const topMen = groupSorted.filter((p) => !isFemalePlayer(p.name));
         const isMixedFinal = topWomen.length >= 2 && topMen.length >= 2;
@@ -1133,13 +1121,9 @@
           ? [topMen[1].name, topWomen[0].name]
           : (groupSorted.length >= 4 ? [groupSorted[1].name, groupSorted[2].name] : []);
 
-        // Opção C: A pontuação da fase de grupos fica intacta no ranking individual (Rei/Rainha da Fase de Grupos),
-        // e a Grande Final é um duelo decisivo pelo título de Dupla Campeã!
-        const ranking = groupSorted;
-        return { ranking, finalTeamA, finalTeamB, isMixedFinal };
+        return { ranking: groupSorted, finalTeamA, finalTeamB, isMixedFinal };
       }
 
-      // Retorna todos os jogadores empatados no 1º lugar (PTS, SG e V iguais)
       function getCoChampions(ranking) {
         if (!Array.isArray(ranking) || ranking.length === 0) return [];
         const top = ranking[0];
@@ -1147,7 +1131,6 @@
         return ranking.filter((p) => p.pts === top.pts && p.sg === top.sg && p.v === top.v);
       }
 
-      // Calcula a posição real considerando empates exatos (PTS, SG e V iguais)
       function getEffectiveRank(ranking, index) {
         if (!Array.isArray(ranking) || index <= 0) return 1;
         const curr = ranking[index];
@@ -1318,14 +1301,12 @@
         ctx.fillStyle = '#071626';
         ctx.fillRect(0, 0, W, H);
 
-        // Borda dourada com respiro nos 4 lados (sem cortar no iPad/iPhone)
         ctx.strokeStyle = '#f7c927';
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.roundRect(12, 12, W - 24, H - 24, 18);
         ctx.stroke();
 
-        // Cabeçalho
         ctx.fillStyle = '#0e7c86';
         ctx.beginPath();
         ctx.roundRect(22, 22, W - 44, 46, 12);
@@ -1381,7 +1362,6 @@
           return;
         }
 
-        // Cabeçalho da tabela
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 12px Inter, sans-serif';
         ctx.fillText('POS', 36, 88);
@@ -1438,7 +1418,6 @@
           document.body.classList.toggle('pip-focus', !isHidden);
         };
 
-        // Se já estiver em PiP nativo, fecha
         if (document.pictureInPictureElement) {
           try { await document.exitPictureInPicture(); } catch (e) {}
           closeOverlay();
@@ -1450,8 +1429,6 @@
           return;
         }
 
-        // No iPhone/iPad, o Safari quase sempre bloqueia captureStream em PiP nativo,
-        // então abrimos direto a Caixa Flutuante limpa e sem janela duplicada!
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (isIOS) {
@@ -1484,7 +1461,6 @@
           console.warn('PiP nativo indisponível, usando Caixa Flutuante:', e);
         }
 
-        // Fallback garantido: abre a Caixa Flutuante se o PiP nativo não abriu
         toggleOverlay();
       }
 
@@ -1642,7 +1618,6 @@
       }
       window.addEventListener('resize', updateStickyTop);
 
-      // Drag da Caixa Flutuante (mouse e toque no iPad/iPhone)
       const floatingEl = document.getElementById('floatingOverlay');
       const floatingHeader = document.getElementById('floatingHeader');
       const floatingResizeHandle = document.getElementById('floatingResizeHandle');
@@ -1677,7 +1652,6 @@
       floatingHeader.addEventListener('pointerup', () => { drag = null; });
       floatingHeader.addEventListener('pointercancel', () => { drag = null; });
 
-      // Redimensionar arrastando o canto inferior direito
       floatingResizeHandle.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         floatingResizeHandle.setPointerCapture(e.pointerId);
@@ -1691,7 +1665,6 @@
       floatingResizeHandle.addEventListener('pointerup', () => { resizeDrag = null; });
       floatingResizeHandle.addEventListener('pointercancel', () => { resizeDrag = null; });
 
-      // Redimensionar com pinça (2 dedos) no iPad/iPhone
       floatingEl.addEventListener('touchstart', (e) => {
         if (e.touches.length === 2) {
           const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -1725,7 +1698,6 @@
         updateStickyTop();
       });
 
-      // Filtro de rodadas (Todas, 1ª, 2ª...)
       document.getElementById('roundPills').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-round]');
         if (!btn) return;
@@ -1733,7 +1705,6 @@
         renderMatches();
       });
 
-      // Botões − / + dos placares das rodadas
       document.getElementById('matchesContainer').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-score]');
         if (!btn) return;
@@ -1752,7 +1723,6 @@
         renderRankingAndFinal();
       });
 
-      // Botões − / + da Grande Final
       const updateFinalScore = (side, delta) => {
         if (!ensureNotLocked()) return;
         if (side === 'a') {
@@ -1768,7 +1738,6 @@
       document.getElementById('finalBMinus').addEventListener('click', () => updateFinalScore('b', -1));
       document.getElementById('finalBPlus').addEventListener('click', () => updateFinalScore('b', 1));
 
-      // Troca de Modo (Torneio <-> Dia a Dia)
       document.getElementById('modeTorneioBtn').addEventListener('click', () => {
         if (!ensureNotLocked()) return;
         state.mode = 'torneio';
@@ -1784,7 +1753,6 @@
         drawPipCanvas();
       });
 
-      // Controles de título, data, bônus e dados flutuantes
       document.getElementById('ordinalSelect').addEventListener('change', (e) => {
         if (!ensureNotLocked()) return;
         state.ordinal = e.target.value;
@@ -1813,7 +1781,6 @@
         }
       });
 
-      // Controle de Local (editável na mão + lupa de histórico)
       const saveLocation = (val) => {
         const trimmed = (val || '').trim();
         if (!trimmed) return;
@@ -1968,7 +1935,7 @@
         if (!ensureNotLocked()) return;
         document.getElementById('resetModal').classList.remove('hidden');
       });
-      // Controles do Elenco (Adicionar convidado, histórico com lupa, ativar/desativar, gênero M/F, restaurar 9 oficiais)
+
       document.getElementById('toggleGuestSearchBtn').addEventListener('click', () => {
         const panel = document.getElementById('guestSearchPanel');
         panel.classList.toggle('hidden');
@@ -2154,7 +2121,6 @@
         const slotsPerRound = Math.floor(total / 4) * 4;
         const hasWomen = activePlayers.some(isFemalePlayer);
 
-        // Calcula o histórico atual de jogos, folgas e duplas para manter justiça e evitar repetições
         const playCount = {};
         const byeCount = {};
         activePlayers.forEach((p) => { playCount[p] = 0; byeCount[p] = 0; });
@@ -2284,7 +2250,8 @@
         state.roundFilter = 'all';
         saveLocal();
         renderAll();
-        showToast(`➕ +${extraCount} rodada(s) extra(s) adicionada(s)!`);
+        const jogosPorJogador = Math.round((extraCount * slotsPerRound) / total);
+        showToast(`➕ +${extraCount} rodada(s) extra(s) • +${jogosPorJogador} jogo(s) cada!`);
       }
 
       document.getElementById('addExtraRoundsBtn').addEventListener('click', () => {
@@ -2303,7 +2270,6 @@
         const extraMatches = state.matches.filter((m) => m.isExtra);
         if (extraMatches.length === 0) return;
 
-        // Agrupa pelo último extraCycle existente; se algum jogo antigo não tiver, remove todos os extras juntos
         const cycles = extraMatches.map((m) => Number(m.extraCycle) || 0);
         const lastCycle = Math.max(...cycles);
 
