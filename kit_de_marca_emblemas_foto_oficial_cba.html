@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kit de Marca & Emblemas (Foto Oficial) - CBA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background: radial-gradient(circle at top, #103759 0%, #0a2239 58%, #061422 100%);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .checker {
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.08) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+  <div class="max-w-6xl mx-auto space-y-8">
+    <!-- Cabeçalho -->
+    <header class="text-center space-y-3 border-b border-amber-400/40 pb-6">
+      <div class="inline-block px-3 py-1 rounded-full bg-teal-900/80 border border-teal-400/50 text-teal-200 text-xs font-extrabold uppercase tracking-wider">
+        Identidade Visual Oficial • Est. 2023
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black text-amber-300 uppercase tracking-wide">
+        Kit de Marca • CBA (A partir da Foto Oficial)
+      </h1>
+      <p class="text-sm text-slate-200 max-w-2xl mx-auto">
+        Suba a sua <strong>imagem oficial do CBA</strong> uma única vez: o app mantém 100% do traço original e gera todas as variações de <strong>emblemas, chaveiros, patches, tags e assinaturas</strong> em PNG transparente!
+      </p>
+
+      <!-- Upload da Foto Oficial -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <label class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#0a2239] font-black text-sm cursor-pointer shadow-lg transition">
+          📷 1. Subir Foto Oficial CBA
+          <input id="photoInput" type="file" accept="image/*" class="hidden" />
+        </label>
+        <div id="statusBadge" class="px-4 py-2 rounded-full bg-slate-800/80 border border-white/15 text-xs font-bold text-slate-300">
+          Aguardando foto oficial...
+        </div>
+      </div>
+
+      <!-- Seletor de Acabamento -->
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <span class="text-xs font-bold text-slate-300 mr-1">Acabamento da Moldura:</span>
+        <button data-theme="gold" type="button" class="theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-amber-400 text-[#0a2239]">
+          Dourado + Turquesa
+        </button>
+        <button data-theme="copper" type="button" class="theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-[#071626] text-amber-200 border border-amber-400/40">
+          Cobre Especial
+        </button>
+        <button data-theme="white" type="button" class="theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-[#071626] text-slate-100 border border-white/30">
+          Branco Clean
+        </button>
+        <button data-theme="navy" type="button" class="theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-[#071626] text-slate-100 border border-white/30">
+          Azul-Marinho
+        </button>
+      </div>
+    </header>
+
+    <!-- Grid Principal -->
+    <section id="brandGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+    <!-- Guia de Aplicações -->
+    <section class="bg-[#0d2d48]/90 border border-teal-400/30 rounded-3xl p-5 sm:p-6 space-y-4">
+      <h2 class="text-lg font-extrabold text-amber-300 uppercase tracking-wider">Guia Rápido de Aplicações</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-slate-200">
+        <div class="bg-[#071626]/80 border border-white/10 rounded-2xl p-4 space-y-1">
+          <div class="font-black text-amber-300 uppercase">👕 Peito da Camiseta</div>
+          <p class="text-slate-300">Use o <strong>Emblema Clean</strong> ou <strong>Selo Moeda</strong> com <strong>8 a 9 cm</strong> no peito esquerdo.</p>
+        </div>
+        <div class="bg-[#071626]/80 border border-white/10 rounded-2xl p-4 space-y-1">
+          <div class="font-black text-teal-300 uppercase">🔑 Chaveiros & Tags</div>
+          <p class="text-slate-300">Use o <strong>Selo Chaveiro (com furo)</strong> com <strong>4,5 cm</strong> em resina, acrílico ou metal.</p>
+        </div>
+        <div class="bg-[#071626]/80 border border-white/10 rounded-2xl p-4 space-y-1">
+          <div class="font-black text-amber-300 uppercase">🧢 Bonés & Patches</div>
+          <p class="text-slate-300">Use o <strong>Emblema Escudo</strong> para patch bordado/PVC ou a <strong>Faixa Horizontal</strong> na lateral.</p>
+        </div>
+        <div class="bg-[#071626]/80 border border-white/10 rounded-2xl p-4 space-y-1">
+          <div class="font-black text-teal-300 uppercase">🎁 Brindes & Copos</div>
+          <p class="text-slate-300">Use a <strong>Tag Vertical</strong> em saquinhos de torneio e o <strong>Adesivo Die-Cut</strong> em coolers e garrafas.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let loadedImg = null;
+    let currentTheme = 'gold';
+
+    const THEMES = {
+      gold: {
+        name: 'Dourado + Turquesa',
+        c1: '#fde68a', c2: '#f59e0b', c3: '#b45309',
+        inner: '#22d3ee', bg: '#061926', text: '#fde68a', sub: '#67e8f9'
+      },
+      copper: {
+        name: 'Cobre Especial',
+        c1: '#fcd5b5', c2: '#d97745', c3: '#7c3214',
+        inner: '#f7c8a8', bg: '#1a110c', text: '#f7c8a8', sub: '#e89a6f'
+      },
+      white: {
+        name: 'Branco Clean',
+        c1: '#ffffff', c2: '#e2e8f0', c3: '#cbd5e1',
+        inner: '#ffffff', bg: '#0a2239', text: '#ffffff', sub: '#cbd5e1'
+      },
+      navy: {
+        name: 'Azul-Marinho',
+        c1: '#0a2239', c2: '#0e3a5c', c3: '#061422',
+        inner: '#0e7490', bg: '#f8fafc', text: '#0a2239', sub: '#0e7490'
+      }
+    };
+
+    function makeGrad(ctx, x1, y1, x2, y2, t) {
+      const g = ctx.createLinearGradient(x1, y1, x2, y2);
+      g.addColorStop(0, t.c1);
+      g.addColorStop(0.5, t.c2);
+      g.addColorStop(1, t.c3);
+      return g;
+    }
+
+    function drawBallDivider(ctx, cx, y, halfWidth, ballR, t) {
+      const grad = makeGrad(ctx, cx - halfWidth, y, cx + halfWidth, y, t);
+      const gap = ballR + 12;
+
+      // Risco esquerdo (pontudo)
+      ctx.beginPath();
+      ctx.moveTo(cx - halfWidth, y);
+      ctx.lineTo(cx - gap, y - 3.5);
+      ctx.lineTo(cx - gap, y + 3.5);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Risco direito (pontudo)
+      ctx.beginPath();
+      ctx.moveTo(cx + halfWidth, y);
+      ctx.lineTo(cx + gap, y - 3.5);
+      ctx.lineTo(cx + gap, y + 3.5);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Bolinha de Beach Tennis (laranja/dourada como no logo oficial)
+      ctx.save();
+      const bGrad = ctx.createRadialGradient(
+        cx - ballR * 0.3, y - ballR * 0.3, ballR * 0.1,
+        cx, y, ballR
+      );
+      bGrad.addColorStop(0, '#fde047');
+      bGrad.addColorStop(0.55, '#f97316');
+      bGrad.addColorStop(1, '#c2410c');
+      ctx.beginPath();
+      ctx.arc(cx, y, ballR, 0, Math.PI * 2);
+      ctx.fillStyle = bGrad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = t.c1;
+      ctx.stroke();
+
+      // Costuras brancas da bolinha
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = Math.max(2, ballR * 0.14);
+      ctx.beginPath();
+      ctx.arc(cx - ballR * 0.95, y, ballR * 0.85, -Math.PI * 0.4, Math.PI * 0.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + ballR * 0.95, y, ballR * 0.85, Math.PI * 0.6, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLogoCircle(ctx, cx, cy, r) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      if (loadedImg) {
+        // Zoom suave (2.22) para cortar a borda branca externa da foto oficial sem duplicar os aros
+        const size = r * 2.22;
+        ctx.drawImage(loadedImg, cx - size / 2, cy - size / 2, size, size);
+      } else {
+        ctx.fillStyle = '#071b2e';
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 ${Math.round(r * 0.28)}px Inter, Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CBA', cx, cy - r * 0.08);
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = `700 ${Math.round(r * 0.085)}px Inter, Arial, sans-serif`;
+        ctx.fillText('Suba a foto oficial', cx, cy + r * 0.16);
+      }
+      ctx.restore();
+    }
+
+    const VARIANTS = [
+      {
+        id: 'recorte_puro',
+        title: '1. Recorte Circular Puro',
+        use: 'Peito de camiseta, adesivo redondo, perfil',
+        w: 1000, h: 1000,
+        draw: (ctx, w, h, t) => {
+          const cx = w / 2, cy = h / 2, r = 455;
+          drawLogoCircle(ctx, cx, cy, r);
+          // Só desenha o aro extra se ainda não houver foto oficial carregada
+          if (!loadedImg) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.lineWidth = 18;
+            ctx.strokeStyle = makeGrad(ctx, cx - r, cy - r, cx + r, cy + r, t);
+            ctx.stroke();
+          }
+        }
+      },
+      {
+        id: 'chaveiro_furo',
+        title: '2. Selo Chaveiro (Com Furo)',
+        use: 'Chaveiros em acrílico, resina ou metal',
+        w: 1000, h: 1120,
+        draw: (ctx, w, h, t) => {
+          const cx = w / 2, cy = 620, r = 435;
+          const grad = makeGrad(ctx, 100, 100, 900, 1000, t);
+
+          ctx.beginPath();
+          ctx.arc(cx, 128, 86, 0, Math.PI * 2);
+          ctx.fillStyle = t.bg;
+          ctx.fill();
+          ctx.lineWidth = 18;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 24, 0, Math.PI * 2);
+          ctx.fillStyle = t.bg;
+          ctx.fill();
+          ctx.lineWidth = 20;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          drawLogoCircle(ctx, cx, cy, r - 6);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(cx, 128, 36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(cx, 128, 36, 0, Math.PI * 2);
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = t.inner;
+          ctx.stroke();
+        }
+      },
+      {
+        id: 'emblema_escudo',
+        title: '3. Emblema Escudo / Patch',
+        use: 'Patch bordado, jaqueta, mochila, chaveiro PVC',
+        w: 1000, h: 1140,
+        draw: (ctx, w, h, t) => {
+          const cx = w / 2;
+          const grad = makeGrad(ctx, 100, 60, 900, 1080, t);
+
+          ctx.beginPath();
+          ctx.moveTo(cx, 50);
+          ctx.lineTo(910, 175);
+          ctx.lineTo(885, 650);
+          ctx.quadraticCurveTo(855, 920, cx, 1090);
+          ctx.quadraticCurveTo(145, 920, 115, 650);
+          ctx.lineTo(90, 175);
+          ctx.closePath();
+          ctx.fillStyle = t.bg;
+          ctx.fill();
+          ctx.lineWidth = 26;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(cx, 92);
+          ctx.lineTo(868, 206);
+          ctx.lineTo(846, 642);
+          ctx.quadraticCurveTo(820, 882, cx, 1042);
+          ctx.quadraticCurveTo(180, 882, 154, 642);
+          ctx.lineTo(132, 206);
+          ctx.closePath();
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = t.inner;
+          ctx.stroke();
+
+          drawLogoCircle(ctx, cx, 495, 315);
+
+          ctx.fillStyle = grad;
+          ctx.font = '900 44px Inter, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('CBA • EST. 2023', cx, 900);
+        }
+      },
+      {
+        id: 'faixa_horizontal',
+        title: '4. Faixa Horizontal (Chaveiro / Banner)',
+        use: 'Chaveiro abridor de cerveja, lateral de boné, assinatura',
+        w: 1400, h: 460,
+        draw: (ctx, w, h, t) => {
+          const grad = makeGrad(ctx, 40, 40, w - 40, h - 40, t);
+
+          ctx.beginPath();
+          ctx.roundRect(30, 30, w - 60, h - 60, 56);
+          ctx.fillStyle = t.bg;
+          ctx.fill();
+          ctx.lineWidth = 18;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.roundRect(56, 56, w - 112, h - 112, 38);
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = t.inner;
+          ctx.stroke();
+
+          // Círculo à esquerda com apenas as Raquetes + Taça (sem repetir "CBA")
+          const icx = 248, icy = h / 2, ir = 148;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(icx, icy, ir, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+
+          if (loadedImg) {
+            // Fundo limpo para não sobrar nenhum pedaço de letra abaixo
+            ctx.fillStyle = t.bg;
+            ctx.fillRect(icx - ir, icy - ir, ir * 2, ir * 2);
+
+            const iw = loadedImg.width;
+            const ih = loadedImg.height;
+            // Recorte só das raquetes + taça inteira (começando abaixo do aro superior da foto)
+            const topSrcX = iw * 0.14;
+            const topSrcY = ih * 0.135;
+            const topSrcW = iw * 0.72;
+            const topSrcH = ih * 0.485;
+            ctx.drawImage(
+              loadedImg,
+              topSrcX, topSrcY, topSrcW, topSrcH,
+              icx - ir * 0.90, icy - ir * 0.82, ir * 1.80, ir * 1.21
+            );
+
+            // Risco metálico com a bolinha de Beach Tennis limpo e sem letras cortadas
+            drawBallDivider(ctx, icx, icy + ir * 0.56, ir * 0.62, 16, t);
+          } else {
+            ctx.fillStyle = '#071b2e';
+            ctx.fillRect(icx - ir, icy - ir, ir * 2, ir * 2);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 42px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CBA', icx, icy - 10);
+            ctx.fillStyle = '#67e8f9';
+            ctx.font = '700 14px Inter, Arial, sans-serif';
+            ctx.fillText('Clean', icx, icy + 24);
+          }
+          ctx.restore();
+
+          // Aro do ícone à esquerda
+          ctx.beginPath();
+          ctx.arc(icx, icy, ir, 0, Math.PI * 2);
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          // Linha divisória vertical sutil
+          ctx.beginPath();
+          ctx.moveTo(440, 115);
+          ctx.lineTo(440, h - 115);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = t.inner;
+          ctx.stroke();
+
+          // Bloco de texto à direita
+          const tx = 890;
+          const cbaText = 'CBA';
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          ctx.font = '800 168px Inter, Arial, sans-serif';
+          if ('letterSpacing' in ctx) ctx.letterSpacing = '10px';
+
+          // Sombra 3D turquesa/ciano (igual ao logo oficial)
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+          ctx.fillText(cbaText, tx + 6, 236);
+          ctx.fillStyle = t.inner;
+          ctx.fillText(cbaText, tx + 4, 232);
+
+          // Contorno sutil desenhado ATRÁS do preenchimento (evita risco interno na letra A no iOS/Safari)
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.strokeText(cbaText, tx, 228);
+
+          // Degradê metálico vertical + brilho interno
+          const cbaGrad = ctx.createLinearGradient(tx, 100, tx, 235);
+          cbaGrad.addColorStop(0, '#fff7cc');
+          cbaGrad.addColorStop(0.32, t.c1);
+          cbaGrad.addColorStop(0.68, t.c2);
+          cbaGrad.addColorStop(1, t.c3);
+          ctx.fillStyle = cbaGrad;
+          ctx.fillText(cbaText, tx, 228);
+          ctx.restore();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+          ctx.fillStyle = t.sub;
+          ctx.font = '700 30px Inter, Arial, sans-serif';
+          ctx.fillText('CLUBE DO BEACH E DO ÁLCOOL', tx, 294);
+
+          ctx.fillStyle = t.text;
+          ctx.font = '700 26px Inter, Arial, sans-serif';
+          ctx.fillText('• EST. 2023 •', tx, 350);
+        }
+      },
+      {
+        id: 'tag_vertical',
+        title: '5. Tag Vertical / Brinde',
+        use: 'Etiqueta de camiseta, saquinho de kit, crachá',
+        w: 800, h: 1200,
+        draw: (ctx, w, h, t) => {
+          const cx = w / 2;
+          const grad = makeGrad(ctx, 60, 60, 740, 1140, t);
+
+          ctx.beginPath();
+          ctx.roundRect(36, 36, w - 72, h - 72, 64);
+          ctx.fillStyle = t.bg;
+          ctx.fill();
+          ctx.lineWidth = 20;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.roundRect(68, 68, w - 136, h - 136, 44);
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = t.inner;
+          ctx.stroke();
+
+          // Furo da tag
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(cx, 130, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          ctx.beginPath();
+          ctx.arc(cx, 130, 28, 0, Math.PI * 2);
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          // Selo oficial maior e centralizado (sem duplicar "CBA")
+          drawLogoCircle(ctx, cx, 555, 310);
+          ctx.beginPath();
+          ctx.arc(cx, 555, 310, 0, Math.PI * 2);
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          // Linha divisória elegante
+          ctx.beginPath();
+          ctx.moveTo(190, 935);
+          ctx.lineTo(610, 935);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = t.inner;
+          ctx.stroke();
+
+          // Apenas complemento (sem repetir "CBA")
+          ctx.fillStyle = t.sub;
+          ctx.font = '800 32px Inter, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('BEACH TENNIS & RESENHA', cx, 995);
+
+          ctx.fillStyle = t.text;
+          ctx.font = '700 26px Inter, Arial, sans-serif';
+          ctx.fillText('EDIÇÃO OFICIAL • 2027', cx, 1052);
+        }
+      },
+      {
+        id: 'adesivo_diecut',
+        title: '6. Adesivo Die-Cut (Borda Dupla)',
+        use: 'Cooler, garrafa térmica, notebook, carro',
+        w: 1000, h: 1000,
+        draw: (ctx, w, h, t) => {
+          const cx = w / 2, cy = h / 2, r = 415;
+          const grad = makeGrad(ctx, 80, 80, 920, 920, t);
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 58, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 24, 0, Math.PI * 2);
+          ctx.lineWidth = 18;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = t.inner;
+          ctx.stroke();
+
+          drawLogoCircle(ctx, cx, cy, r - 4);
+        }
+      },
+      {
+        id: 'peito_clean_cba',
+        title: '7. Emblema Clean (Só Raquetes + CBA)',
+        use: 'Peito de camiseta Dry-Fit, boné e chaveiro discreto',
+        w: 1000, h: 1000,
+        draw: (ctx, w, h, t) => {
+          const cx = w / 2, cy = h / 2, r = 435;
+          const grad = makeGrad(ctx, 80, 80, 920, 920, t);
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 18, 0, Math.PI * 2);
+          ctx.fillStyle = t.bg;
+          ctx.fill();
+          ctx.lineWidth = 20;
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+
+          if (loadedImg) {
+            ctx.fillStyle = t.bg;
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+            const iw = loadedImg.width;
+            const ih = loadedImg.height;
+            const srcX = iw * 0.11;
+            const srcY = ih * 0.085;
+            const srcW = iw * 0.78;
+            const srcH = ih * 0.725;
+            ctx.drawImage(loadedImg, srcX, srcY, srcW, srcH, cx - r, cy - r, r * 2, r * 2);
+          } else {
+            ctx.fillStyle = '#071b2e';
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 110px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CBA', cx, cy + 120);
+            ctx.fillStyle = '#67e8f9';
+            ctx.font = '700 32px Inter, Arial, sans-serif';
+            ctx.fillText('Só Raquetes + Taça', cx, cy - 80);
+          }
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = t.inner;
+          ctx.stroke();
+        }
+      }
+    ];
+
+    function renderAll() {
+      const grid = document.getElementById('brandGrid');
+      const t = THEMES[currentTheme];
+      grid.innerHTML = '';
+
+      VARIANTS.forEach((v) => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#0d2d48]/95 border border-amber-400/35 rounded-3xl p-5 flex flex-col gap-3 shadow-xl';
+
+        const header = document.createElement('div');
+        header.innerHTML = `
+          <h3 class="text-sm font-black text-amber-300 uppercase tracking-wide">${v.title}</h3>
+          <p class="text-[11px] text-slate-300">${v.use}</p>
+        `;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'checker rounded-2xl p-4 flex items-center justify-center border border-white/10 min-h-[220px]';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = v.w;
+        canvas.height = v.h;
+        canvas.className = 'w-full max-w-[230px] h-auto block';
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, v.w, v.h);
+        v.draw(ctx, v.w, v.h, t);
+        wrap.appendChild(canvas);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0a2239] font-extrabold text-xs cursor-pointer transition mt-auto';
+        btn.textContent = 'Baixar PNG (Alta Res.)';
+        btn.addEventListener('click', () => {
+          const filename = `cba_${v.id}_${currentTheme}.png`;
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+          const openPreviewModal = (dataUrl) => {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 gap-4';
+            modal.innerHTML = `
+              <p class="text-amber-300 font-bold text-sm text-center">No iPhone: segure o dedo na imagem abaixo e toque em <strong>"Salvar em Fotos"</strong></p>
+              <img src="${dataUrl}" alt="${filename}" class="max-w-full max-h-[70vh] rounded-2xl border border-amber-400/50 shadow-2xl checker" />
+              <button type="button" class="px-6 py-2.5 rounded-xl bg-amber-400 text-[#0a2239] font-black text-sm cursor-pointer">Fechar</button>
+            `;
+            modal.querySelector('button').addEventListener('click', () => modal.remove());
+            modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.remove(); });
+            document.body.appendChild(modal);
+          };
+
+          if (isIOS) {
+            if (canvas.toBlob && navigator.canShare) {
+              canvas.toBlob(async (blob) => {
+                if (!blob) return openPreviewModal(canvas.toDataURL('image/png'));
+                const file = new File([blob], filename, { type: 'image/png' });
+                if (navigator.canShare({ files: [file] })) {
+                  try {
+                    await navigator.share({ files: [file], title: filename });
+                    return;
+                  } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                  }
+                }
+                openPreviewModal(canvas.toDataURL('image/png'));
+              }, 'image/png');
+            } else {
+              openPreviewModal(canvas.toDataURL('image/png'));
+            }
+          } else {
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }
+        });
+
+        card.appendChild(header);
+        card.appendChild(wrap);
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          const badge = document.getElementById('statusBadge');
+          badge.textContent = '✅ Foto oficial aplicada!';
+          badge.className = 'px-4 py-2 rounded-full bg-emerald-900/70 border border-emerald-400/50 text-xs font-bold text-emerald-200';
+          renderAll();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTheme = btn.dataset.theme;
+        document.querySelectorAll('.theme-btn').forEach((b) => {
+          b.className = b.dataset.theme === currentTheme
+            ? 'theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-amber-400 text-[#0a2239]'
+            : 'theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-[#071626] text-slate-200 border border-white/25';
+        });
+        renderAll();
+      });
+    });
+
+    renderAll();
+
+    // Redesenha assim que a fonte Montserrat terminar de carregar
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => renderAll());
+    }
+
+    // Carrega automaticamente o logo-cba.png se estiver na mesma pasta (ex.: GitHub Pages)
+    (function autoLoadOfficialLogo() {
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        const badge = document.getElementById('statusBadge');
+        badge.textContent = '✅ logo-cba.png carregado automaticamente!';
+        badge.className = 'px-4 py-2 rounded-full bg-emerald-900/70 border border-emerald-400/50 text-xs font-bold text-emerald-200';
+        renderAll();
+      };
+      img.src = 'logo-cba.png';
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kit DTF UV Oficial (Foto + Faixas) - CBA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #103759 0%, #0a2239 60%, #061422 100%);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .checker {
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.08) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+  <div class="max-w-6xl mx-auto space-y-8">
+    <header class="text-center space-y-3 border-b border-amber-400/40 pb-6">
+      <h1 class="text-2xl sm:text-4xl font-black text-amber-300 uppercase tracking-wide">
+        Kit DTF UV • CBA (Foto Oficial + Faixas 2027)
+      </h1>
+      <p class="text-sm text-slate-200 max-w-2xl mx-auto">
+        Suba a sua <strong>imagem oficial com a espuma na taça</strong> uma única vez: o app recorta em círculo perfeito,
+        mantém 100% do traço original e gera todos os adesivos prontos para baixar em PNG!
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <label class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#0a2239] font-black text-sm cursor-pointer shadow-lg transition">
+          📷 1. Subir Logo Oficial CBA
+          <input id="photoInput" type="file" accept="image/*" class="hidden" />
+        </label>
+        <div id="statusBadge" class="px-4 py-2 rounded-full bg-slate-800/80 border border-white/15 text-xs font-bold text-slate-300">
+          Aguardando foto oficial...
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <span class="text-xs font-bold text-slate-300 mr-1">Estilo do Aro e Faixa:</span>
+        <button data-theme="gold" type="button" class="theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-amber-400 text-[#0a2239]">
+          Dourado Premiação
+        </button>
+        <button data-theme="copper" type="button" class="theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-[#071626] text-amber-200 border border-amber-400/40">
+          Cobre Edição Especial
+        </button>
+      </div>
+    </header>
+
+    <!-- 0. Logo Oficial Recortado -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-extrabold text-amber-300 uppercase tracking-wider">0. Logo Oficial Recortado (Sem Faixa)</h2>
+      <div id="pureGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 1. Gerador Interativo de Premiação -->
+    <section class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 class="text-lg font-extrabold text-amber-300 uppercase tracking-wider">
+          1. Gerador de Premiação (Personalizado)
+        </h2>
+        <span class="text-xs font-bold text-teal-200">Selecione a categoria, o torneio e o ano para gerar na hora</span>
+      </div>
+
+      <div class="bg-[#0d2d48]/95 border border-amber-400/40 rounded-3xl p-5 sm:p-6 shadow-2xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <!-- Controles Selecionáveis -->
+        <div class="space-y-5">
+          <!-- Categoria -->
+          <div class="space-y-2">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">Categoria</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-cat="CAMPEÃO" type="button" class="cat-btn py-3 px-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer transition bg-amber-400 text-[#0a2239]">
+                🏆 CAMPEÃO
+              </button>
+              <button data-cat="CAMPEÕES DUPLAS" type="button" class="cat-btn py-3 px-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer transition bg-[#071626] text-amber-200 border border-amber-400/40">
+                🏆🏆 CAMPEÕES DUPLAS
+              </button>
+            </div>
+          </div>
+
+          <!-- Número do Torneio -->
+          <div class="space-y-2">
+            <label for="editionSelect" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+              Número do Torneio
+            </label>
+            <select id="editionSelect" class="w-full py-3 px-4 rounded-xl bg-[#071626] border border-teal-400/50 text-white font-extrabold text-sm focus:outline-none focus:border-amber-400 cursor-pointer">
+            </select>
+          </div>
+
+          <!-- Ano -->
+          <div class="space-y-2">
+            <label for="yearSelect" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+              Ano
+            </label>
+            <select id="yearSelect" class="w-full py-3 px-4 rounded-xl bg-[#071626] border border-teal-400/50 text-white font-extrabold text-sm focus:outline-none focus:border-amber-400 cursor-pointer">
+            </select>
+          </div>
+
+          <!-- Botão Gerar & Baixar -->
+          <button id="downloadCustomBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#0a2239] font-black text-sm cursor-pointer shadow-lg transition">
+            ⬇️ Baixar PNG da Premiação Selecionada
+          </button>
+        </div>
+
+        <!-- Preview em Tempo Real -->
+        <div class="flex flex-col items-center gap-3">
+          <div id="customLabel" class="text-xs font-extrabold uppercase text-amber-200 text-center"></div>
+          <div class="checker w-full max-w-[340px] rounded-2xl p-4 flex items-center justify-center border border-white/15">
+            <canvas id="customCanvas" class="w-full max-w-[260px] h-auto block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let loadedImg = null;
+    let currentTheme = 'gold';
+    let selectedCat = 'CAMPEÃO';
+    let selectedEdition = '2';
+    let selectedYear = '2027';
+
+    const THEMES = {
+      gold: {
+        c1: '#fde68a', c2: '#f59e0b', c3: '#b45309', c4: '#fbbf24',
+        tail: '#92400e', stroke: '#451a03', label: 'Dourado'
+      },
+      copper: {
+        c1: '#f7c8a8', c2: '#d97745', c3: '#8f3f1d', c4: '#e89a6f',
+        tail: '#6e2d13', stroke: '#3b1608', label: 'Cobre'
+      }
+    };
+
+    function drawBadge(canvas, titleText, editionText, withRibbon) {
+      const w = 1000;
+      const h = withRibbon ? 1240 : 1000;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      const t = THEMES[currentTheme];
+      const cx = w / 2;
+      const cy = 460;
+      const r = 420;
+
+      // Recorte circular do logo oficial
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      if (loadedImg) {
+        // Zoom suave (2.22) para cortar a borda branca externa da foto oficial sem duplicar os aros
+        const size = r * 2.22;
+        ctx.drawImage(loadedImg, cx - size / 2, cy - size / 2, size, size);
+      } else {
+        ctx.fillStyle = '#071b2e';
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '900 96px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CBA', cx, cy - 20);
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = '700 32px Inter, Arial, sans-serif';
+        ctx.fillText('Suba a foto oficial', cx, cy + 45);
+      }
+      ctx.restore();
+
+      // Só desenha o aro externo metálico se não houver foto oficial (evita aro duplicado)
+      if (!loadedImg) {
+        const rimGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        rimGrad.addColorStop(0, t.c1);
+        rimGrad.addColorStop(0.5, t.c2);
+        rimGrad.addColorStop(1, t.c3);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = rimGrad;
+        ctx.stroke();
+      }
+
+      if (!withRibbon) return;
+
+      // Pontas da faixa (atrás)
+      const ry = 928;
+      const rh = 112;
+      ctx.fillStyle = t.tail;
+      ctx.strokeStyle = t.stroke;
+      ctx.lineWidth = 5;
+
+      // Ponta esquerda
+      ctx.beginPath();
+      ctx.moveTo(155, ry + 18);
+      ctx.lineTo(50, ry + 18);
+      ctx.lineTo(88, ry + rh / 2 + 18);
+      ctx.lineTo(50, ry + rh + 18);
+      ctx.lineTo(155, ry + rh + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ponta direita
+      ctx.beginPath();
+      ctx.moveTo(w - 155, ry + 18);
+      ctx.lineTo(w - 50, ry + 18);
+      ctx.lineTo(w - 88, ry + rh / 2 + 18);
+      ctx.lineTo(w - 50, ry + rh + 18);
+      ctx.lineTo(w - 155, ry + rh + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Faixa principal (logo abaixo do círculo, sem cortar nenhum texto!)
+      const ribGrad = ctx.createLinearGradient(0, ry, 0, ry + rh);
+      ribGrad.addColorStop(0, t.c1);
+      ribGrad.addColorStop(0.5, t.c2);
+      ribGrad.addColorStop(1, t.c3);
+
+      ctx.beginPath();
+      ctx.roundRect(120, ry, w - 240, rh, 20);
+      ctx.fillStyle = ribGrad;
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = t.stroke;
+      ctx.stroke();
+
+      // Texto da categoria na faixa (CAMPEÃO / CAMPEÕES DUPLAS)
+      ctx.fillStyle = t.stroke;
+      ctx.font = titleText.length > 10 ? '900 54px Inter, Arial, sans-serif' : '900 68px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(titleText, cx, ry + rh / 2 + 3);
+
+      // Pílula do número do torneio e ano
+      if (editionText) {
+        const py = ry + rh + 24;
+        const pw = 560;
+        const ph = 72;
+        ctx.beginPath();
+        ctx.roundRect(cx - pw / 2, py, pw, ph, 36);
+        ctx.fillStyle = '#071b2e';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = t.c4;
+        ctx.stroke();
+
+        ctx.fillStyle = t.c1;
+        ctx.font = '800 38px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(editionText, cx, py + ph / 2 + 2);
+      }
+    }
+
+    function downloadCanvas(canvas, filename) {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const openPreviewModal = (dataUrl) => {
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 gap-4';
+        modal.innerHTML = `
+          <p class="text-amber-300 font-bold text-sm text-center">No iPhone: segure o dedo na imagem abaixo e toque em <strong>"Salvar em Fotos"</strong></p>
+          <img src="${dataUrl}" alt="${filename}" class="max-w-full max-h-[70vh] rounded-2xl border border-amber-400/50 shadow-2xl checker" />
+          <button type="button" class="px-6 py-2.5 rounded-xl bg-amber-400 text-[#0a2239] font-black text-sm cursor-pointer">Fechar</button>
+        `;
+        modal.querySelector('button').addEventListener('click', () => modal.remove());
+        modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.remove(); });
+        document.body.appendChild(modal);
+      };
+
+      if (isIOS) {
+        if (canvas.toBlob && navigator.canShare) {
+          canvas.toBlob(async (blob) => {
+            if (!blob) return openPreviewModal(canvas.toDataURL('image/png'));
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({ files: [file], title: filename });
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
+            }
+            openPreviewModal(canvas.toDataURL('image/png'));
+          }, 'image/png');
+        } else {
+          openPreviewModal(canvas.toDataURL('image/png'));
+        }
+      } else {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+
+    function addCard(container, label, titleText, editionText, withRibbon, filename) {
+      const card = document.createElement('div');
+      card.className = 'bg-[#0d2d48] border border-amber-400/40 rounded-2xl p-4 flex flex-col items-center gap-3 shadow-xl';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'text-xs font-extrabold uppercase text-amber-200 text-center';
+      titleEl.textContent = label;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'checker w-full rounded-xl p-3 flex items-center justify-center border border-white/10';
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'w-full max-w-[200px] h-auto block';
+      drawBadge(canvas, titleText, editionText, withRibbon);
+      wrap.appendChild(canvas);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0a2239] font-extrabold text-xs cursor-pointer transition';
+      btn.textContent = 'Baixar PNG (Alta Res.)';
+      btn.addEventListener('click', () => {
+        downloadCanvas(canvas, `${filename}_${currentTheme}.png`);
+      });
+
+      card.appendChild(titleEl);
+      card.appendChild(wrap);
+      card.appendChild(btn);
+      container.appendChild(card);
+    }
+
+    function initSelectors() {
+      const edSel = document.getElementById('editionSelect');
+      const yrSel = document.getElementById('yearSelect');
+
+      for (let n = 1; n <= 20; n++) {
+        const opt = document.createElement('option');
+        opt.value = String(n);
+        opt.textContent = `${n}º Torneio`;
+        if (String(n) === selectedEdition) opt.selected = true;
+        edSel.appendChild(opt);
+      }
+
+      for (let y = 2026; y <= 2032; y++) {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = String(y);
+        if (String(y) === selectedYear) opt.selected = true;
+        yrSel.appendChild(opt);
+      }
+
+      edSel.addEventListener('change', () => {
+        selectedEdition = edSel.value;
+        renderAll();
+      });
+      yrSel.addEventListener('change', () => {
+        selectedYear = yrSel.value;
+        renderAll();
+      });
+
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedCat = btn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach((b) => {
+            b.className = b.dataset.cat === selectedCat
+              ? 'cat-btn py-3 px-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer transition bg-amber-400 text-[#0a2239]'
+              : 'cat-btn py-3 px-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer transition bg-[#071626] text-amber-200 border border-amber-400/40';
+          });
+          renderAll();
+        });
+      });
+
+      document.getElementById('downloadCustomBtn').addEventListener('click', () => {
+        const canvas = document.getElementById('customCanvas');
+        const slug = selectedCat === 'CAMPEÃO' ? 'campeao' : 'campeoes_duplas';
+        downloadCanvas(canvas, `${slug}_${selectedEdition}_torneio_${selectedYear}_${currentTheme}.png`);
+      });
+    }
+
+    function renderAll() {
+      const pureGrid = document.getElementById('pureGrid');
+      pureGrid.innerHTML = '';
+      addCard(pureGrid, `Logo Oficial Recortado (${THEMES[currentTheme].label})`, '', '', false, 'logo_oficial_cba_recortado');
+
+      const editionText = `${selectedEdition}º TORNEIO • ${selectedYear}`;
+      document.getElementById('customLabel').textContent = `${selectedCat} • ${editionText} (${THEMES[currentTheme].label})`;
+      const customCanvas = document.getElementById('customCanvas');
+      drawBadge(customCanvas, selectedCat, editionText, true);
+    }
+
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          const badge = document.getElementById('statusBadge');
+          badge.textContent = '✅ Foto oficial aplicada!';
+          badge.className = 'px-4 py-2 rounded-full bg-emerald-900/70 border border-emerald-400/50 text-xs font-bold text-emerald-200';
+          renderAll();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTheme = btn.dataset.theme;
+        document.querySelectorAll('.theme-btn').forEach((b) => {
+          b.className = b.dataset.theme === currentTheme
+            ? 'theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-amber-400 text-[#0a2239]'
+            : 'theme-btn px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer bg-[#071626] text-amber-200 border border-amber-400/40';
+        });
+        renderAll();
+      });
+    });
+
+    initSelectors();
+    renderAll();
+
+    // Carrega automaticamente o logo-cba.png se estiver na mesma pasta (ex.: GitHub Pages)
+    (function autoLoadOfficialLogo() {
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        const badge = document.getElementById('statusBadge');
+        badge.textContent = '✅ logo-cba.png carregado automaticamente!';
+        badge.className = 'px-4 py-2 rounded-full bg-emerald-900/70 border border-emerald-400/50 text-xs font-bold text-emerald-200';
+        renderAll();
+      };
+      img.src = 'logo-cba.png';
+    })();
+  </script>
+</body>
+</html>
