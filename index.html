@@ -115,7 +115,7 @@
             id="customLogoImg"
             src="logo-placar.png"
             alt="Logo CBA"
-            class="w-full h-full object-cover rounded-full"
+            class="w-full h-full object-contain rounded-full p-0.5"
             onerror="this.classList.add('hidden'); document.getElementById('defaultCbaLogo').classList.remove('hidden');"
           />
           <svg id="defaultCbaLogo" viewBox="0 0 200 200" class="hidden w-full h-full block" xmlns="http://www.w3.org/2000/svg">
@@ -385,14 +385,14 @@
         <button data-close="playersModal" type="button" class="w-8 h-8 rounded-full bg-[#193b59] text-white font-bold cursor-pointer">✕</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-4">
-        <div class="flex gap-2">
-          <input id="newPlayerInput" type="text" placeholder="Adicionar jogador convidado..." class="flex-1 bg-cbaBg border border-cbaTealLight/50 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
+        <div class="flex flex-wrap gap-2">
+          <input id="newPlayerInput" type="text" placeholder="Adicionar jogador convidado..." class="flex-1 min-w-[160px] bg-cbaBg border border-cbaTealLight/50 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
           <select id="newPlayerGender" title="Gênero do convidado" class="bg-cbaBg border border-cbaTealLight/50 rounded-xl px-2 py-2 text-xs font-extrabold text-cbaYellow focus:outline-none cursor-pointer">
             <option value="M">♂️ M</option>
             <option value="F">♀️ F</option>
           </select>
           <button id="toggleGuestSearchBtn" type="button" title="Procurar convidados que já jogaram" class="px-3 py-2 rounded-xl bg-[#193b59] hover:bg-[#235078] border border-cbaYellow/50 text-cbaYellow font-bold text-sm cursor-pointer">🔍</button>
-          <button id="addPlayerBtn" type="button" class="px-4 py-2 rounded-xl bg-cbaTeal hover:bg-cbaTealLight text-white font-bold text-xs cursor-pointer">+ Add</button>
+          <button id="addPlayerBtn" type="button" class="px-4 py-2 rounded-xl bg-cbaTeal hover:bg-cbaTealLight text-white font-bold text-xs cursor-pointer shrink-0">+ Add</button>
         </div>
         <div id="guestSearchPanel" class="hidden bg-cbaBg/90 border border-cbaYellow/40 rounded-2xl p-3 space-y-2">
           <input id="guestSearchInput" type="text" placeholder="🔎 Filtrar convidados anteriores..." class="w-full bg-[#0d2d48] border border-cbaTealLight/50 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none" />
@@ -2260,8 +2260,9 @@
         const count = activePlayers.length;
         const slots = Math.floor(count / 4) * 4;
         const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-        const fairExtra = slots > 0 ? count / gcd(count, slots) : 1;
-        // Garante que nunca adicione menos de 1 ciclo justo completo
+        let fairExtra = slots > 0 ? count / gcd(count, slots) : 1;
+        // Para 4 jogadores, o ciclo completo sem repetir duplas são 3 rodadas
+        if (count === 4) fairExtra = 3;
         addExtraRounds(Math.max(1, fairExtra));
       });
 
