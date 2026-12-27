@@ -111,14 +111,14 @@
       <!-- Logo CBA + Título Fixo -->
       <div class="flex items-center gap-3 min-w-0">
         <button id="logoBtn" type="button" title="Clique para trocar o logo" class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full shrink-0 overflow-hidden border-2 border-cbaYellow/80 bg-cbaNavy shadow-lg cursor-pointer">
-          <img id="customLogoImg" src="" alt="Logo CBA" class="hidden w-full h-full object-cover rounded-full" />
-          <svg id="defaultCbaLogo" viewBox="0 0 200 200" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <path id="topArc" d="M 24,100 A 76,76 0 1,1 176,100" fill="none" />
-              <path id="botArc" d="M 16,100 A 84,84 0 0,0 184,100" fill="none" />
-              <clipPath id="innerClip"><circle cx="100" cy="100" r="56" /></clipPath>
-            </defs>
-            <circle cx="100" cy="100" r="98" fill="#0a2239" />
+          <img
+            id="customLogoImg"
+            src="logo-cba.png"
+            alt="Logo CBA"
+            class="w-full h-full object-cover rounded-full"
+            onerror="this.classList.add('hidden'); document.getElementById('defaultCbaLogo').classList.remove('hidden');"
+          />
+          <svg id="defaultCbaLogo" viewBox="0 0 200 200" class="hidden w-full h-full block" xmlns="http://www.w3.org/2000/svg">
             <circle cx="100" cy="100" r="93" fill="none" stroke="#f7c927" stroke-width="3.5" />
             <circle cx="100" cy="100" r="81" fill="none" stroke="#0e7c86" stroke-width="15" />
             <circle cx="100" cy="100" r="58" fill="#0a2239" stroke="#f7c927" stroke-width="2.5" />
