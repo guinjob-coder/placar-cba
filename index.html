@@ -1583,15 +1583,18 @@
           return;
         }
         container.innerHTML = filtered.map((g) => {
-          const alreadyIn = state.roster.some((p) => p.toLowerCase() === g.name.toLowerCase());
+          const gNorm = (g.name || '').trim().toLowerCase();
+          const inRoster = state.roster.some((p) => (p || '').trim().toLowerCase() === gNorm);
+          const isInactive = (state.inactivePlayers || []).some((p) => (p || '').trim().toLowerCase() === gNorm);
+          const alreadyActive = inRoster && !isInactive;
           const gLabel = g.gender === 'F' ? '♀ F' : '♂ M';
           const safeName = g.name.replace(/"/g, '&quot;');
           return `
-            <div class="inline-flex items-center rounded-lg border overflow-hidden ${alreadyIn ? 'bg-slate-700/40 border-slate-600' : 'bg-[#0d2d48] border-cbaTealLight/60'}">
-              <button data-add-from-history="${safeName}" type="button" ${alreadyIn ? 'disabled' : ''} class="px-2.5 py-1 text-xs font-bold flex items-center gap-1 transition ${alreadyIn ? 'text-slate-400 cursor-not-allowed' : 'hover:bg-cbaTeal text-white cursor-pointer'}">
+            <div class="inline-flex items-center rounded-lg border overflow-hidden ${alreadyActive ? 'bg-slate-700/40 border-slate-600' : 'bg-[#0d2d48] border-cbaTealLight/60'}">
+              <button data-add-from-history="${safeName}" type="button" class="px-2.5 py-1 text-xs font-bold flex items-center gap-1 transition ${alreadyActive ? 'text-emerald-200 hover:bg-slate-700/70' : 'hover:bg-cbaTeal text-white'} cursor-pointer">
                 <span>${g.name}</span>
                 <span class="text-[10px] ${g.gender === 'F' ? 'text-pink-300' : 'text-sky-300'}">${gLabel}</span>
-                ${alreadyIn ? '<span class="text-[10px] text-emerald-300">✓</span>' : '<span class="text-cbaYellow">+</span>'}
+                ${alreadyActive ? '<span class="text-[10px] text-emerald-300">✓</span>' : '<span class="text-cbaYellow">+</span>'}
               </button>
               <button data-delete-guest-history="${safeName}" type="button" title="Apagar convidado do histórico" class="px-1.5 py-1 text-[11px] font-black border-l border-cbaTealLight/30 text-rose-300 hover:bg-red-600 hover:text-white cursor-pointer">×</button>
             </div>
@@ -1964,21 +1967,23 @@
           return;
         }
         const btn = e.target.closest('[data-add-from-history]');
-        if (!btn || btn.disabled) return;
+        if (!btn) return;
         if (!ensureNotLocked()) return;
-        const name = btn.dataset.addFromHistory;
-        const saved = (state.guestHistory || []).find((g) => g.name.toLowerCase() === name.toLowerCase());
+        const name = (btn.dataset.addFromHistory || '').trim();
+        const nameNorm = name.toLowerCase();
+        const saved = (state.guestHistory || []).find((g) => (g.name || '').trim().toLowerCase() === nameNorm);
         const gender = saved ? saved.gender : 'M';
-        if (state.roster.some((p) => p.toLowerCase() === name.toLowerCase())) return;
-        state.roster.push(name);
-        state.roster.sort((a, b) => a.localeCompare(b, 'pt-BR'));
-        state.inactivePlayers = (state.inactivePlayers || []).filter((p) => p.toLowerCase() !== name.toLowerCase());
+        if (!state.roster.some((p) => (p || '').trim().toLowerCase() === nameNorm)) {
+          state.roster.push(name);
+          state.roster.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        }
+        state.inactivePlayers = (state.inactivePlayers || []).filter((p) => (p || '').trim().toLowerCase() !== nameNorm);
         state.guestGenders[name] = gender;
         saveLocal();
         renderRoster();
         renderGuestHistoryList();
         renderRankingAndFinal();
-        showToast(`✅ ${name} (${gender === 'F' ? '♀ F' : '♂ M'}) readicionado do histórico!`);
+        showToast(`✅ ${name} (${gender === 'F' ? '♀ F' : '♂ M'}) adicionado e ativo no elenco!`);
       });
 
       document.getElementById('addPlayerBtn').addEventListener('click', () => {
@@ -2022,6 +2027,7 @@
             delete state.guestGenders[name];
             saveLocal();
             renderRoster();
+            renderGuestHistoryList();
             renderRankingAndFinal();
             showToast(`🗑️ ${name} removido do elenco (continua salvo na lupa 🔍)!`);
           }
