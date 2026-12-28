@@ -1972,9 +1972,12 @@
         if (state.roster.some((p) => p.toLowerCase() === name.toLowerCase())) return;
         state.roster.push(name);
         state.roster.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        state.inactivePlayers = (state.inactivePlayers || []).filter((p) => p.toLowerCase() !== name.toLowerCase());
         state.guestGenders[name] = gender;
         saveLocal();
         renderRoster();
+        renderGuestHistoryList();
+        renderRankingAndFinal();
         showToast(`✅ ${name} (${gender === 'F' ? '♀ F' : '♂ M'}) readicionado do histórico!`);
       });
 
@@ -1990,6 +1993,7 @@
         }
         state.roster.push(name);
         state.roster.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        state.inactivePlayers = (state.inactivePlayers || []).filter((p) => p.toLowerCase() !== name.toLowerCase());
         state.guestGenders[name] = gender;
         if (!Array.isArray(state.guestHistory)) state.guestHistory = [];
         const existing = state.guestHistory.find((g) => g.name.toLowerCase() === name.toLowerCase());
@@ -2001,6 +2005,8 @@
         input.value = '';
         saveLocal();
         renderRoster();
+        renderGuestHistoryList();
+        renderRankingAndFinal();
         showToast(`✅ ${name} (${gender === 'F' ? '♀ F' : '♂ M'}) adicionado ao elenco!`);
       });
       document.getElementById('rosterList').addEventListener('click', (e) => {
