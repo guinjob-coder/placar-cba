@@ -812,6 +812,7 @@
               bonus: state.bonus,
               floatingMode: state.floatingMode,
               roster: state.roster,
+              inactivePlayers: state.inactivePlayers,
               guestGenders: state.guestGenders,
               guestHistory: state.guestHistory,
               matches: state.matches,
@@ -876,6 +877,7 @@
           state.bonus = Number(remote.bonus) || 0;
           state.floatingMode = remote.floatingMode || state.floatingMode;
           if (Array.isArray(remote.roster) && remote.roster.length > 0) state.roster = remote.roster;
+          if (Array.isArray(remote.inactivePlayers)) state.inactivePlayers = remote.inactivePlayers;
           if (remote.guestGenders && typeof remote.guestGenders === 'object') state.guestGenders = { ...state.guestGenders, ...remote.guestGenders };
           if (Array.isArray(remote.guestHistory)) {
             remote.guestHistory.forEach((g) => {
@@ -1127,7 +1129,7 @@
       function getCoChampions(ranking) {
         if (!Array.isArray(ranking) || ranking.length === 0) return [];
         const top = ranking[0];
-        if (!top || (top.pts === 0 && top.j === 0)) return [top];
+        if (!top || (top.pts === 0 && top.j === 0)) return [];
         return ranking.filter((p) => p.pts === top.pts && p.sg === top.sg && p.v === top.v);
       }
 
@@ -1509,12 +1511,22 @@
               const isChamp = effRank === 1;
               const medal = effRank === 1 ? '🥇' : effRank === 2 ? '🥈' : effRank === 3 ? '🥉' : `${effRank}º`;
               return `
-              <div class="flex items-center justify-between px-2.5 py-1 rounded-lg ${isChamp ? 'bg-cbaYellow/20' : 'bg-cbaBg/60'} text-xs">
-                <span class="font-bold ${isChamp ? 'text-cbaYellow' : 'text-white'}">${medal} ${p.name}</span>
-                <span class="font-extrabold text-cbaYellow">${p.pts} pts <span class="text-slate-400 font-semibold">(${p.j}/${p.v})</span></span>
-              </div>
+                <div class="flex items-center justify-between px-3 py-1.5 rounded-xl text-xs ${isChamp ? 'bg-cbaYellow/20 border border-cbaYellow/50' : 'bg-[#0d2d48]/80 border border-cbaTeal/30'}">
+                  <div class="flex items-center gap-2 font-bold text-white">
+                    <span class="w-6 text-center text-cbaYellow">${medal}</span>
+                    <span>${p.name}</span>
+                  </div>
+                  <div class="flex items-center gap-3 font-bold">
+                    <span class="text-cbaYellow">${p.pts} pts</span>
+                    <span class="text-slate-300 text-[11px]">${p.j}J/${p.v}V</span>
+                    <span class="${(p.sg || 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'} text-[11px]">${(p.sg || 0) > 0 ? '+' + p.sg : (p.sg || 0)}</span>
+                  </div>
+                </div>
               `;
             }).join('')}
+          </div>
+          <div class="text-center pt-2 border-t border-cbaTeal/30 text-[10px] font-bold text-slate-400">
+            Tire um print desta tela para compartilhar no grupo! 📲
           </div>
         `;
         document.getElementById('printModal').classList.remove('hidden');
@@ -1522,23 +1534,64 @@
 
       function renderRoster() {
         const list = document.getElementById('rosterList');
+        if (!list) return;
         const inactive = Array.isArray(state.inactivePlayers) ? state.inactivePlayers : [];
         list.innerHTML = state.roster.map((name, idx) => {
-          const isActive = !inactive.includes(name);
-          const isFixed = DEFAULT_ROSTER.includes(name);
-          const genderTag = !isFixed
-            ? (isFemalePlayer(name)
-              ? `<span data-toggle-gender="${idx}" title="Toque para trocar para M" class="ml-1.5 px-1.5 py-0.5 rounded bg-pink-500/30 hover:bg-pink-500/50 text-pink-200 text-[10px] font-black cursor-pointer">♀ F</span>`
-              : `<span data-toggle-gender="${idx}" title="Toque para trocar para F" class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-500/30 hover:bg-sky-500/50 text-sky-200 text-[10px] font-black cursor-pointer">♂ M</span>`)
-            : '';
+          const isOfficial = DEFAULT_ROSTER.includes(name);
+          const isInactive = inactive.includes(name);
+          const isFemale = isFemalePlayer(name);
           return `
-            <button data-toggle-player="${idx}" type="button" class="flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs font-bold cursor-pointer transition ${isActive ? 'bg-emerald-500/20 border-emerald-400/60 text-white' : 'bg-cbaBg/60 border-slate-600/50 text-slate-400 line-through'}">
-              <span class="truncate flex items-center">${name}${genderTag}</span>
-              <span class="ml-2 shrink-0">${isActive ? '✅' : '⬜'}</span>
-            </button>
+            <div class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border ${isInactive ? 'bg-cbaBg/50 border-slate-700 opacity-60' : 'bg-cbaBg/90 border-cbaTealLight/50'}">
+              <button data-toggle-player="${idx}" type="button" class="flex-1 text-left flex items-center gap-2 text-xs font-bold ${isInactive ? 'text-slate-400 line-through' : 'text-white'} cursor-pointer truncate">
+                <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] ${isInactive ? 'bg-slate-700 text-slate-400' : 'bg-emerald-600 text-white'}">${isInactive ? '' : '✓'}</span>
+                <span class="truncate">${name}</span>
+              </button>
+              ${!isOfficial ? `
+                <button data-toggle-gender="${idx}" type="button" title="Alternar gênero" class="px-1.5 py-0.5 rounded bg-[#0d2d48] border border-cbaTealLight/40 text-[10px] font-black ${isFemale ? 'text-pink-300' : 'text-sky-300'} cursor-pointer">
+                  ${isFemale ? '♀ F' : '♂ M'}
+                </button>
+                <button data-remove-guest="${idx}" type="button" title="Remover convidado do elenco" class="px-1.5 py-0.5 rounded bg-red-900/60 hover:bg-red-600 border border-red-400/40 text-red-100 text-[10px] font-black cursor-pointer">
+                  ×
+                </button>
+              ` : `<span class="text-[9px] font-extrabold text-cbaYellow/80 uppercase px-1">Fixo</span>`}
+            </div>
           `;
         }).join('');
-        renderGuestHistoryList();
+      }
+
+      function renderLocationHistoryList() {
+        const container = document.getElementById('locationHistoryList');
+        if (!container) return;
+        const searchEl = document.getElementById('locationSearchInput');
+        const term = (searchEl ? searchEl.value : '').trim().toLowerCase();
+        const history = Array.isArray(state.locationHistory) ? state.locationHistory : ['Casa do Ale Nunes'];
+        const filtered = history.filter((loc) => loc && loc.toLowerCase().includes(term));
+
+        let html = filtered.map((loc) => {
+          const isCurrent = (state.location || '').toLowerCase() === loc.toLowerCase();
+          const safeLoc = loc.replace(/"/g, '&quot;');
+          const isDefault = loc.toLowerCase() === 'casa do ale nunes';
+          return `
+            <div class="inline-flex items-center rounded-lg border overflow-hidden ${isCurrent ? 'bg-cbaYellow/20 border-cbaYellow' : 'bg-[#0d2d48] border-cbaTealLight/60'}">
+              <button data-select-location="${safeLoc}" type="button" class="px-2 py-1 text-[11px] font-bold text-white hover:bg-cbaTeal cursor-pointer truncate max-w-[180px]">
+                📍 ${loc}
+              </button>
+              ${!isDefault ? `<button data-delete-location="${safeLoc}" type="button" title="Remover local" class="px-1.5 py-1 text-[11px] font-black border-l border-cbaTealLight/30 text-rose-300 hover:bg-red-600 hover:text-white cursor-pointer">×</button>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const rawTerm = (searchEl ? searchEl.value : '').trim();
+        if (rawTerm && !history.some((l) => l.toLowerCase() === rawTerm.toLowerCase())) {
+          const safeNew = rawTerm.replace(/"/g, '&quot;');
+          html += `
+            <button data-add-location="${safeNew}" type="button" class="w-full px-2.5 py-1.5 rounded-lg bg-cbaTeal hover:bg-cbaTealLight text-white font-extrabold text-[11px] cursor-pointer text-left">
+              ➕ Salvar e usar "${rawTerm}"
+            </button>
+          `;
+        }
+
+        container.innerHTML = html || `<span class="text-[11px] text-slate-400 font-semibold">Nenhum local salvo.</span>`;
       }
 
       function renderGuestHistoryList() {
@@ -1558,46 +1611,15 @@
         container.innerHTML = filtered.map((g) => {
           const alreadyIn = state.roster.some((p) => p.toLowerCase() === g.name.toLowerCase());
           const gLabel = g.gender === 'F' ? '♀ F' : '♂ M';
+          const safeName = g.name.replace(/"/g, '&quot;');
           return `
-            <button data-add-from-history="${g.name}" type="button" ${alreadyIn ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${alreadyIn ? 'bg-slate-700/40 border-slate-600 text-slate-400 cursor-not-allowed' : 'bg-[#0d2d48] hover:bg-cbaTeal border-cbaTealLight/60 text-white cursor-pointer'}">
-              <span>${g.name}</span>
-              <span class="text-[10px] ${g.gender === 'F' ? 'text-pink-300' : 'text-sky-300'}">${gLabel}</span>
-              ${alreadyIn ? '<span class="text-[10px] text-emerald-300">✓</span>' : '<span class="text-cbaYellow">+</span>'}
-            </button>
-          `;
-        }).join('');
-      }
-
-      function renderLocationHistoryList() {
-        const container = document.getElementById('locationHistoryList');
-        if (!container) return;
-        const searchEl = document.getElementById('locationSearchInput');
-        const rawTerm = (searchEl ? searchEl.value : '').trim();
-        const term = rawTerm.toLowerCase();
-        const history = Array.isArray(state.locationHistory) ? state.locationHistory : ['Casa do Ale Nunes'];
-        const filtered = history
-          .filter((l) => l && l.toLowerCase().includes(term))
-          .sort((a, b) => a.localeCompare(b, 'pt-BR'));
-
-        const exactExists = rawTerm && history.some((l) => l.toLowerCase() === term);
-        const addBtnHtml = rawTerm && !exactExists
-          ? `<button data-add-location="${rawTerm.replace(/"/g, '&quot;')}" type="button" class="w-full px-2.5 py-1.5 rounded-xl bg-cbaYellow hover:bg-amber-300 text-cbaNavy font-extrabold text-xs text-center cursor-pointer">+ Salvar e usar "${rawTerm}"</button>`
-          : '';
-
-        if (filtered.length === 0) {
-          container.innerHTML = addBtnHtml || `<span class="text-[11px] text-slate-400 font-semibold">Nenhum local encontrado para essa busca.</span>`;
-          return;
-        }
-        container.innerHTML = addBtnHtml + filtered.map((loc) => {
-          const isSelected = (state.location || '').toLowerCase() === loc.toLowerCase();
-          const isDefault = loc.toLowerCase() === 'casa do ale nunes';
-          const safeLoc = loc.replace(/"/g, '&quot;');
-          return `
-            <div class="inline-flex items-center rounded-lg border overflow-hidden transition ${isSelected ? 'bg-cbaYellow text-cbaNavy border-cbaYellow' : 'bg-[#0d2d48] border-cbaTealLight/60 text-white'}">
-              <button data-select-location="${safeLoc}" type="button" class="px-2.5 py-1 text-xs font-bold flex items-center gap-1 cursor-pointer ${isSelected ? 'hover:bg-amber-300' : 'hover:bg-cbaTeal'}">
-                <span>📍 ${loc}</span>
+            <div class="inline-flex items-center rounded-lg border overflow-hidden ${alreadyIn ? 'bg-slate-700/40 border-slate-600' : 'bg-[#0d2d48] border-cbaTealLight/60'}">
+              <button data-add-from-history="${safeName}" type="button" ${alreadyIn ? 'disabled' : ''} class="px-2.5 py-1 text-xs font-bold flex items-center gap-1 transition ${alreadyIn ? 'text-slate-400 cursor-not-allowed' : 'hover:bg-cbaTeal text-white cursor-pointer'}">
+                <span>${g.name}</span>
+                <span class="text-[10px] ${g.gender === 'F' ? 'text-pink-300' : 'text-sky-300'}">${gLabel}</span>
+                ${alreadyIn ? '<span class="text-[10px] text-emerald-300">✓</span>' : '<span class="text-cbaYellow">+</span>'}
               </button>
-              ${!isDefault ? `<button data-delete-location="${safeLoc}" type="button" title="Apagar local salvo" class="px-1.5 py-1 text-[11px] font-black border-l ${isSelected ? 'border-cbaNavy/20 text-red-700 hover:bg-red-500 hover:text-white' : 'border-cbaTealLight/30 text-rose-300 hover:bg-red-600 hover:text-white'} cursor-pointer">×</button>` : ''}
+              <button data-delete-guest-history="${safeName}" type="button" title="Apagar convidado do histórico" class="px-1.5 py-1 text-[11px] font-black border-l border-cbaTealLight/30 text-rose-300 hover:bg-red-600 hover:text-white cursor-pointer">×</button>
             </div>
           `;
         }).join('');
@@ -1946,6 +1968,23 @@
       });
       document.getElementById('guestSearchInput').addEventListener('input', renderGuestHistoryList);
       document.getElementById('guestHistoryList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-guest-history]');
+        if (delBtn) {
+          e.stopPropagation();
+          if (!ensureNotLocked()) return;
+          const name = delBtn.dataset.deleteGuestHistory;
+          state.guestHistory = (state.guestHistory || []).filter((g) => g.name.toLowerCase() !== name.toLowerCase());
+          if (!DEFAULT_ROSTER.includes(name)) {
+            state.roster = state.roster.filter((p) => p.toLowerCase() !== name.toLowerCase());
+            state.inactivePlayers = (state.inactivePlayers || []).filter((p) => p.toLowerCase() !== name.toLowerCase());
+            delete state.guestGenders[name];
+          }
+          saveLocal();
+          renderRoster();
+          renderRankingAndFinal();
+          showToast(`🗑️ ${name} excluído dos convidados!`);
+          return;
+        }
         const btn = e.target.closest('[data-add-from-history]');
         if (!btn || btn.disabled) return;
         if (!ensureNotLocked()) return;
@@ -1987,6 +2026,23 @@
         showToast(`✅ ${name} (${gender === 'F' ? '♀ F' : '♂ M'}) adicionado ao elenco!`);
       });
       document.getElementById('rosterList').addEventListener('click', (e) => {
+        const removeEl = e.target.closest('[data-remove-guest]');
+        if (removeEl) {
+          e.stopPropagation();
+          if (!ensureNotLocked()) return;
+          const idx = Number(removeEl.dataset.removeGuest);
+          const name = state.roster[idx];
+          if (name && !DEFAULT_ROSTER.includes(name)) {
+            state.roster = state.roster.filter((p) => p !== name);
+            state.inactivePlayers = (state.inactivePlayers || []).filter((p) => p !== name);
+            delete state.guestGenders[name];
+            saveLocal();
+            renderRoster();
+            renderRankingAndFinal();
+            showToast(`🗑️ ${name} removido do elenco (continua salvo na lupa 🔍)!`);
+          }
+          return;
+        }
         const genderEl = e.target.closest('[data-toggle-gender]');
         if (genderEl) {
           e.stopPropagation();
@@ -2340,8 +2396,10 @@
         if (state.sheetUrl) {
           try {
             const eventTitle = getCurrentTitle();
+            const hasAnyGame = ranking.some((p) => p.j > 0 || p.pts > 0);
             const rows = ranking.map((p, idx) => {
-              const isChamp = champNames.includes(p.name);
+              const effRank = getEffectiveRank(ranking, idx);
+              const isChamp = hasAnyGame && champNames.includes(p.name);
               return {
                 date: state.date,
                 event: eventTitle,
@@ -2350,9 +2408,11 @@
                 j: p.j,
                 v: p.v,
                 sg: p.sg,
-                tag: isChamp
-                  ? (champNames.length > 1 ? 'Campeão Geral (Dividido)' : 'Campeão Geral')
-                  : (idx < 4 ? 'Finalista' : '')
+                tag: !hasAnyGame
+                  ? ''
+                  : isChamp
+                    ? (champNames.length > 1 ? 'Campeão Geral (Dividido)' : 'Campeão Geral')
+                    : (effRank <= 4 ? 'Finalista' : '')
               };
             });
             await fetch(state.sheetUrl, {

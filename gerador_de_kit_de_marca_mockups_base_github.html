@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Kit de Marca & Mockups — Base GitHub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            petrol: '#062634',
+            petrolDark: '#03151e',
+            petrolLight: '#0a3a4f',
+            gold: '#D4AF37',
+            cyanBrand: '#28C7D6',
+            sand: '#F3EFE6'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #03151e;
+      color: #F3EFE6;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Estilo da barra de rolagem personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #03151e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0d4359;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #28C7D6;
+    }
+    /* Padrão quadriculado sutil para indicar fundo transparente */
+    .checkerboard {
+      background-color: #0a202b;
+      background-image:
+        linear-gradient(45deg, #102e3d 25%, transparent 25%),
+        linear-gradient(-45deg, #102e3d 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #102e3d 75%),
+        linear-gradient(-45deg, transparent 75%, #102e3d 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .drop-active {
+      border-color: #28C7D6 !important;
+      background-color: rgba(40, 199, 214, 0.12) !important;
+    }
+    /* Toast animado */
+    #toast {
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Toast de notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-4 bg-gold text-petrolDark font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-sand/30">
+    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+    <span id="toast-msg">Ação concluída!</span>
+  </div>
+
+  <!-- Painel Lateral de Controle -->
+  <aside class="w-full lg:w-96 bg-petrol border-b lg:border-b-0 lg:border-r border-cyanBrand/20 p-5 lg:p-6 flex flex-col gap-6 shrink-0 lg:h-screen lg:sticky lg:top-0 lg:overflow-y-auto">
+    <!-- Cabeçalho do Painel -->
+    <div class="flex items-center justify-between border-b border-white/10 pb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-gold shadow-[0_0_10px_#D4AF37]"></span>
+          <h1 class="text-lg font-extrabold tracking-tight text-sand">Kit de Marca & Mockups</h1>
+        </div>
+        <p class="text-xs text-cyanBrand/90 mt-0.5">Gerador interativo de identidade e brindes</p>
+      </div>
+      <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-cyanBrand/15 text-cyanBrand border border-cyanBrand/30">Pro</span>
+    </div>
+
+    <!-- Upload de Logo -->
+    <div class="space-y-2.5">
+      <label for="logo-input" class="text-xs font-semibold uppercase tracking-wider text-sand/80 flex items-center gap-1.5 cursor-pointer">
+        <i data-lucide="image" class="w-4 h-4 text-gold"></i>
+        Logo da Marca
+      </label>
+      <input type="file" id="logo-input" accept="image/*,.svg,.png,.jpg,.jpeg,.webp" class="sr-only">
+      <label for="logo-input" id="dropzone" class="block relative border-2 border-dashed border-cyanBrand/40 rounded-2xl p-4 text-center cursor-pointer transition-all hover:border-gold bg-petrolDark/60 group">
+        <div id="upload-placeholder" class="flex flex-col items-center gap-2 py-2">
+          <div class="w-11 h-11 rounded-xl bg-petrolLight flex items-center justify-center text-cyanBrand group-hover:scale-105 transition-transform">
+            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-medium text-sand">Toque ou arraste seu logo</p>
+          <p class="text-[11px] text-sand/60">PNG, JPG, SVG ou WEBP (iPhone/Desktop)</p>
+        </div>
+        <div id="upload-preview-wrap" class="hidden flex items-center gap-3 text-left">
+          <img id="upload-preview-img" src="" alt="Pré-visualização do logo" class="w-14 h-14 object-contain rounded-xl bg-petrol border border-gold/40 p-1">
+          <div class="flex-1 min-w-0">
+            <p id="upload-file-name" class="text-xs font-semibold text-sand truncate">logo.png</p>
+            <p class="text-[11px] text-cyanBrand">Logo personalizado ativo</p>
+          </div>
+          <button type="button" id="remove-logo-btn" class="relative z-20 p-2 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/40 transition-colors" title="Remover e voltar ao padrão">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </label>
+    </div>
+
+    <!-- Seletor de Formato do Logo -->
+    <div class="space-y-2">
+      <span class="text-xs font-semibold uppercase tracking-wider text-sand/80 flex items-center gap-1.5">
+        <i data-lucide="crop" class="w-4 h-4 text-gold"></i>
+        Formato do Logo
+      </span>
+      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Formato do Logo">
+        <button type="button" data-shape="round" class="shape-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1.5 bg-gold/20 border-gold text-gold">
+          <span class="w-4 h-4 rounded-full border-2 border-current block"></span>
+          Redondo
+        </button>
+        <button type="button" data-shape="square" class="shape-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1.5 bg-petrolDark border-white/15 text-sand/80 hover:border-cyanBrand/50">
+          <span class="w-4 h-4 rounded-md border-2 border-current block"></span>
+          Quadrado
+        </button>
+        <button type="button" data-shape="rect" class="shape-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1.5 bg-petrolDark border-white/15 text-sand/80 hover:border-cyanBrand/50">
+          <span class="w-6 h-3.5 rounded-sm border-2 border-current block"></span>
+          Retangular
+        </button>
+      </div>
+    </div>
+
+    <!-- Campos de Texto -->
+    <div class="space-y-4">
+      <div>
+        <label for="brand-name" class="block text-xs font-semibold uppercase tracking-wider text-sand/80 mb-1.5">Nome da Marca</label>
+        <input type="text" id="brand-name" value="CBA" maxlength="16" class="w-full bg-petrolDark border border-white/15 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl px-3.5 py-2.5 text-sm font-semibold text-sand outline-none transition-all">
+      </div>
+      <div>
+        <label for="brand-tagline" class="block text-xs font-semibold uppercase tracking-wider text-sand/80 mb-1.5">Subtítulo / Tagline</label>
+        <input type="text" id="brand-tagline" value="CLUBE DO BEACH E DO ÁLCOOL" maxlength="40" class="w-full bg-petrolDark border border-white/15 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl px-3.5 py-2.5 text-sm text-sand outline-none transition-all">
+      </div>
+      <div>
+        <label for="brand-established" class="block text-xs font-semibold uppercase tracking-wider text-sand/80 mb-1.5">Ano / Estabelecimento</label>
+        <input type="text" id="brand-established" value="EST. 2023" maxlength="20" class="w-full bg-petrolDark border border-white/15 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl px-3.5 py-2.5 text-sm text-sand outline-none transition-all">
+      </div>
+      <div>
+        <label for="font-select" class="block text-xs font-semibold uppercase tracking-wider text-sand/80 mb-1.5">Fonte Principal</label>
+        <select id="font-select" class="w-full bg-petrolDark border border-white/15 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl px-3.5 py-2.5 text-sm text-sand outline-none cursor-pointer">
+          <option value="Montserrat" selected>Montserrat (Geométrica / Forte)</option>
+          <option value="Bebas Neue">Bebas Neue (Condensada / Impacto)</option>
+          <option value="Oswald">Oswald (Esportiva / Moderna)</option>
+          <option value="Poppins">Poppins (Arredondada / Clean)</option>
+          <option value="Inter">Inter (Neutra / Legível)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Seleção de Cores -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-sand/80 flex items-center gap-1.5">
+          <i data-lucide="palette" class="w-4 h-4 text-cyanBrand"></i>
+          Paleta de Cores
+        </span>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="flex items-center gap-2.5 bg-petrolDark/80 p-2.5 rounded-xl border border-white/10 cursor-pointer hover:border-gold/50 transition-colors">
+          <input type="color" id="color-primary" value="#062634" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent p-0">
+          <div class="min-w-0">
+            <span class="block text-[11px] text-sand/70">Primária</span>
+            <span id="hex-primary" class="text-xs font-mono font-bold text-sand">#062634</span>
+          </div>
+        </label>
+        <label class="flex items-center gap-2.5 bg-petrolDark/80 p-2.5 rounded-xl border border-white/10 cursor-pointer hover:border-gold/50 transition-colors">
+          <input type="color" id="color-secondary" value="#D4AF37" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent p-0">
+          <div class="min-w-0">
+            <span class="block text-[11px] text-sand/70">Dourado / Borda</span>
+    <!-- Opção de Modo Temporário (SessionStorage) -->
+    <label class="flex items-start gap-2.5 bg-petrolDark/70 p-3 rounded-xl border border-white/10 cursor-pointer hover:border-cyanBrand/40 transition-colors">
+      <input type="checkbox" id="persist-session-toggle" class="mt-0.5 w-4 h-4 rounded accent-[#28C7D6] cursor-pointer">
+      <div class="text-[11px] leading-snug">
+        <span class="block font-semibold text-sand">Manter edição temporária ao recarregar nesta aba</span>
+        <span class="text-sand/60">Desligado por padrão para que F5 sempre volte ao original do GitHub.</span>
+      </div>
+    </label>
+
+    <!-- Botões de Ação -->
+    <div class="pt-1 space-y-2.5 mt-auto">
+      <button type="button" id="restore-default-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold to-[#f0cb51] text-petrolDark font-extrabold text-sm shadow-lg hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        Restaurar Padrão Original
+      </button>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="export-json-btn" class="py-2.5 rounded-xl bg-petrolDark border border-cyanBrand/40 text-cyanBrand font-semibold text-xs hover:bg-cyanBrand/10 transition-colors flex items-center justify-center gap-1.5">
+          <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+          Exportar JSON
+        </button>
+        <label class="py-2.5 rounded-xl bg-petrolDark border border-white/20 text-sand font-semibold text-xs hover:border-gold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+          Importar JSON
+          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
+        </label>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="copy-palette-btn" class="py-2.5 rounded-xl bg-petrolDark/70 border border-white/15 text-sand/90 font-semibold text-xs hover:border-cyanBrand transition-colors flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          Copiar Hex
+        </button>
+        <button type="button" id="download-all-btn" class="py-2.5 rounded-xl bg-petrolLight border border-white/15 text-sand font-semibold text-xs hover:border-gold transition-colors flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          Baixar Todos
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Área Principal de Pré-visualização -->
+  <main class="flex-1 p-5 lg:p-8 overflow-x-hidden">
+    <div class="max-w-7xl mx-auto space-y-6">
+      <!-- Barra superior de info -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-petrol/60 border border-white/10 rounded-2xl px-5 py-4">
+        <div>
+          <h2 class="text-xl font-bold text-sand">Pré-visualização em Tempo Real</h2>
+          <p class="text-xs text-sand/70 mt-0.5">Todos os mockups são renderizados em alta definição e prontos para exportação em PNG.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="mode-indicator" class="flex items-center gap-2 text-xs font-bold text-cyanBrand bg-cyanBrand/15 px-3 py-1.5 rounded-full border border-cyanBrand/40 w-fit">
+            <span id="mode-dot" class="w-2 h-2 rounded-full bg-cyanBrand"></span>
+            <span id="mode-text">Padrão GitHub</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-sand/80 bg-petrolDark/70 px-3 py-1.5 rounded-full border border-white/10 w-fit">
+            <i data-lucide="image" class="w-3.5 h-3.5 text-gold"></i>
+            <span id="status-badge">Emblema vetorial padrão</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Grade de Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+        <!-- Card 1: Logo Original -->
+        <article class="bg-petrol rounded-2xl border border-white/10 overflow-hidden shadow-xl flex flex-col">
+          <div class="px-4 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-sand">1. Logo Original</h3>
+              <p class="text-[11px] text-sand/60">Fundo petróleo e transparente • 800×800 px</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="downloadCanvas('canvas-logo', 'logo-original-fundo.png')" class="px-2.5 py-1.5 rounded-lg bg-petrolDark hover:bg-gold hover:text-petrolDark text-sand transition-colors flex items-center gap-1 text-[11px] font-semibold" title="Baixar com fundo petróleo">
+                <i data-lucide="download" class="w-3 h-3"></i> Fundo
+              </button>
+              <button onclick="downloadTransparentLogo()" class="px-2.5 py-1.5 rounded-lg bg-petrolDark hover:bg-cyanBrand hover:text-petrolDark text-cyanBrand transition-colors flex items-center gap-1 text-[11px] font-semibold" title="Baixar com fundo transparente">
+                <i data-lucide="download" class="w-3 h-3"></i> Transp.
+              </button>
+            </div>
+          </div>
+          <div class="p-4 flex items-center justify-center checkerboard flex-1">
+            <canvas id="canvas-logo" width="800" height="800" class="w-full max-w-[300px] rounded-xl"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 2: Faixa Horizontal DTF UV -->
+        <article class="bg-petrol rounded-2xl border border-white/10 overflow-hidden shadow-xl flex flex-col md:col-span-2">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-sand">2. Faixa Horizontal (DTF UV 1,3 × 5 cm)</h3>
+              <p class="text-[11px] text-sand/60">Fundo transparente para impressão • 1500×390 px</p>
+            </div>
+            <button onclick="downloadCanvas('canvas-banner', 'faixa-horizontal-dtf-uv.png')" class="p-2 rounded-lg bg-petrolDark hover:bg-gold hover:text-petrolDark text-sand transition-colors flex items-center gap-1.5 text-xs font-semibold">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG Transparente
+            </button>
+          </div>
+          <div class="p-6 flex items-center justify-center checkerboard flex-1">
+            <canvas id="canvas-banner" width="1500" height="390" class="w-full max-w-[760px]"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 3: Chaveiro Abridor -->
+        <article class="bg-petrol rounded-2xl border border-white/10 overflow-hidden shadow-xl flex flex-col">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-sand">3. Chaveiro Abridor (Preto)</h3>
+              <p class="text-[11px] text-sand/60">Metal fosco com faixa DTF UV</p>
+            </div>
+            <button onclick="downloadCanvas('canvas-keychain', 'mockup-chaveiro-abridor.png')" class="p-2 rounded-lg bg-petrolDark hover:bg-gold hover:text-petrolDark text-sand transition-colors flex items-center gap-1.5 text-xs font-semibold">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="p-4 flex items-center justify-center bg-petrolDark/40 flex-1">
+            <canvas id="canvas-keychain" width="900" height="600" class="w-full rounded-xl"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 4: Camiseta de Torneio -->
+        <article class="bg-petrol rounded-2xl border border-white/10 overflow-hidden shadow-xl flex flex-col md:col-span-2">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-sand">4. Camiseta de Torneio (Frente e Costas)</h3>
+              <p class="text-[11px] text-sand/60">Logo no peito + estampa de destaque nas costas</p>
+            </div>
+            <button onclick="downloadCanvas('canvas-tshirt', 'mockup-camiseta-torneio.png')" class="p-2 rounded-lg bg-petrolDark hover:bg-gold hover:text-petrolDark text-sand transition-colors flex items-center gap-1.5 text-xs font-semibold">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="p-4 flex items-center justify-center bg-petrolDark/40 flex-1">
+            <canvas id="canvas-tshirt" width="1200" height="680" class="w-full rounded-xl"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 5: Boné 5-Panel -->
+        <article class="bg-petrol rounded-2xl border border-white/10 overflow-hidden shadow-xl flex flex-col">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-sand">5. Boné 5-Panel</h3>
+              <p class="text-[11px] text-sand/60">Patch frontal bordado + friso ciano</p>
+            </div>
+            <button onclick="downloadCanvas('canvas-cap', 'mockup-bone.png')" class="p-2 rounded-lg bg-petrolDark hover:bg-gold hover:text-petrolDark text-sand transition-colors flex items-center gap-1.5 text-xs font-semibold">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="p-4 flex items-center justify-center bg-petrolDark/40 flex-1">
+            <canvas id="canvas-cap" width="800" height="650" class="w-full rounded-xl"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 6: Copo Térmico -->
+        <article class="bg-petrol rounded-2xl border border-white/10 overflow-hidden shadow-xl flex flex-col">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-sand">6. Copo Térmico</h3>
+              <p class="text-[11px] text-sand/60">Estilo Stanley • Aço escovado</p>
+            </div>
+            <button onclick="downloadCanvas('canvas-cup', 'mockup-copo-termico.png')" class="p-2 rounded-lg bg-petrolDark hover:bg-gold hover:text-petrolDark text-sand transition-colors flex items-center gap-1.5 text-xs font-semibold">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="p-4 flex items-center justify-center bg-petrolDark/40 flex-1">
+            <canvas id="canvas-cup" width="800" height="650" class="w-full rounded-xl"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 7: Garrafa / Squeeze -->
+        <article class="bg-petrol rounded-2xl border border-white/10 overflow-hidden shadow-xl flex flex-col">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-sand">7. Garrafa / Squeeze</h3>
+              <p class="text-[11px] text-sand/60">Aplicação vertical esportiva</p>
+            </div>
+            <button onclick="downloadCanvas('canvas-bottle', 'mockup-garrafa.png')" class="p-2 rounded-lg bg-petrolDark hover:bg-gold hover:text-petrolDark text-sand transition-colors flex items-center gap-1.5 text-xs font-semibold">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="p-4 flex items-center justify-center bg-petrolDark/40 flex-1">
+            <canvas id="canvas-bottle" width="800" height="650" class="w-full rounded-xl"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 8: Paleta & Tipografia -->
+        <article class="bg-petrol rounded-2xl border border-white/10 overflow-hidden shadow-xl flex flex-col xl:col-span-3">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-sand">8. Paleta de Cores & Tipografia</h3>
+              <p class="text-[11px] text-sand/60">Clique em qualquer cor para copiar o código hexadecimal</p>
+            </div>
+          </div>
+          <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+            <!-- Swatches clicáveis -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="swatch-grid">
+              <!-- Preenchido via JS -->
+            </div>
+            <!-- Amostra de Tipografia -->
+            <div class="bg-petrolDark/70 border border-white/10 rounded-2xl p-5 space-y-2">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-cyanBrand" id="typo-font-label">Fonte: Montserrat</span>
+              <div id="typo-brand-sample" class="text-4xl font-extrabold tracking-wide text-gold">CBA</div>
+              <div id="typo-tagline-sample" class="text-xs tracking-[0.2em] text-sand/90 uppercase">CLUBE DO BEACH E DO ÁLCOOL • EST. 2023</div>
+              <p class="text-[11px] text-sand/60 pt-2 border-t border-white/10">ABCDEFGHIJKLMNOPQRSTUVWXYZ • abcdefghijklmnopqrstuvwxyz • 0123456789</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO PADRÃO DO REPOSITÓRIO (Edite aqui para mudar o padrão do GitHub)
+    // =========================================================================
+    const DEFAULT_BRAND = {
+      name: 'CBA',
+      subtitle: 'CLUBE DO BEACH E DO ÁLCOOL',
+      established: 'EST. 2023',
+      logoShape: 'round', // 'round' | 'square' | 'rect'
+      colors: {
+        primary: '#062634',
+        secondary: '#D4AF37',
+        accent: '#28C7D6',
+        background: '#F3EFE6'
+      },
+      font: 'Montserrat',
+      logoDataUrl: null // Quando null, usa o emblema vetorial padrão do CBA
+    };
+
+    const SESSION_KEY = 'cba_brand_kit_temp_state';
+
+    // Inicializar ícones Lucide
+    lucide.createIcons();
+
+    // Estado ativo da sessão (sempre inicia clonando DEFAULT_BRAND)
+    const state = {
+      name: DEFAULT_BRAND.name,
+      subtitle: DEFAULT_BRAND.subtitle,
+      established: DEFAULT_BRAND.established,
+      logoShape: DEFAULT_BRAND.logoShape,
+      font: DEFAULT_BRAND.font,
+      primary: DEFAULT_BRAND.colors.primary,
+      secondary: DEFAULT_BRAND.colors.secondary,
+      accent: DEFAULT_BRAND.colors.accent,
+      light: DEFAULT_BRAND.colors.background,
+      logoDataUrl: DEFAULT_BRAND.logoDataUrl,
+      logoFileName: null,
+      uploadedImg: null
+    };
+
+    // Referências de DOM
+    const el = {
+      dropzone: document.getElementById('dropzone'),
+      logoInput: document.getElementById('logo-input'),
+      uploadPlaceholder: document.getElementById('upload-placeholder'),
+      uploadPreviewWrap: document.getElementById('upload-preview-wrap'),
+      uploadPreviewImg: document.getElementById('upload-preview-img'),
+      uploadFileName: document.getElementById('upload-file-name'),
+      removeLogoBtn: document.getElementById('remove-logo-btn'),
+      brandName: document.getElementById('brand-name'),
+      brandTagline: document.getElementById('brand-tagline'),
+      brandEstablished: document.getElementById('brand-established'),
+      fontSelect: document.getElementById('font-select'),
+      shapeButtons: document.querySelectorAll('.shape-btn'),
+      colorPrimary: document.getElementById('color-primary'),
+      colorSecondary: document.getElementById('color-secondary'),
+      colorAccent: document.getElementById('color-accent'),
+      colorLight: document.getElementById('color-light'),
+      hexPrimary: document.getElementById('hex-primary'),
+      hexSecondary: document.getElementById('hex-secondary'),
+      hexAccent: document.getElementById('hex-accent'),
+      hexLight: document.getElementById('hex-light'),
+      persistSessionToggle: document.getElementById('persist-session-toggle'),
+      restoreDefaultBtn: document.getElementById('restore-default-btn'),
+      exportJsonBtn: document.getElementById('export-json-btn'),
+      importJsonInput: document.getElementById('import-json-input'),
+      copyPaletteBtn: document.getElementById('copy-palette-btn'),
+      downloadAllBtn: document.getElementById('download-all-btn'),
+      modeIndicator: document.getElementById('mode-indicator'),
+      modeDot: document.getElementById('mode-dot'),
+      modeText: document.getElementById('mode-text'),
+      statusBadge: document.getElementById('status-badge'),
+      swatchGrid: document.getElementById('swatch-grid'),
+      typoFontLabel: document.getElementById('typo-font-label'),
+      typoBrandSample: document.getElementById('typo-brand-sample'),
+      typoTaglineSample: document.getElementById('typo-tagline-sample'),
+      toast: document.getElementById('toast'),
+      toastMsg: document.getElementById('toast-msg')
+    };
+
+    // Verifica se há alguma alteração em relação ao DEFAULT_BRAND
+    function isModifiedFromDefault() {
+      return (
+        state.name !== DEFAULT_BRAND.name ||
+        state.subtitle !== DEFAULT_BRAND.subtitle ||
+        state.established !== DEFAULT_BRAND.established ||
+        state.logoShape !== DEFAULT_BRAND.logoShape ||
+        state.font !== DEFAULT_BRAND.font ||
+        state.primary.toLowerCase() !== DEFAULT_BRAND.colors.primary.toLowerCase() ||
+        state.secondary.toLowerCase() !== DEFAULT_BRAND.colors.secondary.toLowerCase() ||
+        state.accent.toLowerCase() !== DEFAULT_BRAND.colors.accent.toLowerCase() ||
+        state.light.toLowerCase() !== DEFAULT_BRAND.colors.background.toLowerCase() ||
+        state.logoDataUrl !== DEFAULT_BRAND.logoDataUrl
+      );
+    }
+
+    // Atualiza o indicador visual "Padrão GitHub" / "Modo Temporário"
+    function updateModeIndicator() {
+      const modified = isModifiedFromDefault();
+      if (modified) {
+        el.modeIndicator.className = 'flex items-center gap-2 text-xs font-bold text-gold bg-gold/15 px-3 py-1.5 rounded-full border border-gold/40 w-fit';
+        el.modeDot.className = 'w-2 h-2 rounded-full bg-gold shadow-[0_0_8px_#D4AF37]';
+        el.modeText.textContent = 'Modo Temporário';
+      } else {
+        el.modeIndicator.className = 'flex items-center gap-2 text-xs font-bold text-cyanBrand bg-cyanBrand/15 px-3 py-1.5 rounded-full border border-cyanBrand/40 w-fit';
+        el.modeDot.className = 'w-2 h-2 rounded-full bg-cyanBrand';
+        el.modeText.textContent = 'Padrão GitHub';
+      }
+    }
+
+    // Salva ou limpa o sessionStorage conforme o toggle
+    function syncSessionStorage() {
+      try {
+        if (el.persistSessionToggle.checked) {
+          const payload = {
+            persist: true,
+            name: state.name,
+            subtitle: state.subtitle,
+            established: state.established,
+            logoShape: state.logoShape,
+            font: state.font,
+            colors: {
+              primary: state.primary,
+              secondary: state.secondary,
+              accent: state.accent,
+              background: state.light
+            },
+            logoDataUrl: state.logoDataUrl,
+            logoFileName: state.logoFileName
+          };
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+        } else {
+          sessionStorage.removeItem(SESSION_KEY);
+        }
+      } catch (err) {
+        // Ignora caso o logo seja muito grande para o sessionStorage
+      }
+    }
+
+    // Atualiza o estilo visual dos botões de Formato do Logo
+    function updateShapeButtonsUI() {
+      el.shapeButtons.forEach((btn) => {
+        const active = btn.dataset.shape === state.logoShape;
+        btn.className = active
+          ? 'shape-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1.5 bg-gold/20 border-gold text-gold'
+          : 'shape-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition-all flex flex-col items-center gap-1.5 bg-petrolDark border-white/15 text-sand/80 hover:border-cyanBrand/50';
+      });
+    }
+
+    // Sincroniza valores do objeto state para os inputs da tela
+    function syncInputsFromState() {
+      el.brandName.value = state.name;
+      el.brandTagline.value = state.subtitle;
+      el.brandEstablished.value = state.established;
+      el.fontSelect.value = state.font;
+      el.colorPrimary.value = state.primary;
+      el.colorSecondary.value = state.secondary;
+      el.colorAccent.value = state.accent;
+      el.colorLight.value = state.light;
+      updateShapeButtonsUI();
+
+      if (state.logoDataUrl) {
+        el.uploadPreviewImg.src = state.logoDataUrl;
+        el.uploadFileName.textContent = state.logoFileName || 'logo-personalizado.png';
+        el.uploadPlaceholder.classList.add('hidden');
+        el.uploadPreviewWrap.classList.remove('hidden');
+        el.statusBadge.textContent = `Logo: ${state.logoFileName || 'Personalizado'}`;
+      } else {
+        el.logoInput.value = '';
+        el.uploadPlaceholder.classList.remove('hidden');
+        el.uploadPreviewWrap.classList.add('hidden');
+        el.statusBadge.textContent = 'Emblema vetorial padrão';
+      }
+    }
+
+    // Baixar Logo Original com fundo transparente
+    function downloadTransparentLogo() {
+      try {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 800;
+        tempCanvas.height = 800;
+        drawLogoOntoCanvas(tempCanvas, true);
+        const link = document.createElement('a');
+        link.download = 'logo-original-transparente.png';
+        link.href = tempCanvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Baixado: logo-original-transparente.png');
+      } catch (err) {
+        showToast('Erro ao exportar logo transparente.');
+      }
+    }
+
+    // Sistema de notificação (Toast)
+    let toastTimer;
+    function showToast(message) {
+      el.toastMsg.textContent = message;
+      el.toast.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2600);
+    }
+
+    // Copiar texto compatível com iFrame
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || `Copiado: ${text}`);
+      } catch (err) {
+        showToast('Não foi possível copiar.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Baixar canvas como PNG
+    function downloadCanvas(canvasId, filename) {
+      try {
+        const canvas = document.getElementById(canvasId);
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`Baixado: ${filename}`);
+      } catch (err) {
+        showToast('Erro ao exportar imagem.');
+      }
+    }
+
+    // Desenhar retângulo arredondado
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Desenhar ícone vetorial padrão (taça + raquetes cruzadas estilizadas)
+    function drawDefaultEmblemSymbol(ctx, cx, cy, size, primary, secondary, accent) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const s = size / 200;
+      ctx.scale(s, s);
+
+      // Raquete Esquerda
+      ctx.save();
+      ctx.translate(-36, -6);
+      ctx.rotate(-0.42);
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 30, 44, 0, 0, Math.PI * 2);
+      ctx.fillStyle = primary;
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+      // Furos da raquete
+      ctx.fillStyle = accent;
+      for (let row = -2; row <= 2; row++) {
+        ctx.beginPath(); ctx.arc(-9, -18 + row * 12, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, -18 + row * 12, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      // Cabo esquerdo
+      ctx.fillStyle = secondary;
+      ctx.fillRect(-5, 25, 10, 42);
+      ctx.restore();
+
+      // Raquete Direita
+      ctx.save();
+      ctx.translate(36, -6);
+      ctx.rotate(0.42);
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 30, 44, 0, 0, Math.PI * 2);
+      ctx.fillStyle = primary;
+      ctx.fill();
+      ctx.lineWidth = 6;
+    // Helper: desenhar imagem mantendo proporção (contain) dentro de uma caixa
+    function drawImageContain(ctx, img, cx, cy, boxW, boxH) {
+      const iw = img.naturalWidth || img.width || 1;
+      const ih = img.naturalHeight || img.height || 1;
+      const scale = Math.min(boxW / iw, boxH / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+    }
+
+    // Helper: desenhar emblema ou imagem enviada respeitando o formato escolhido
+    function drawBrandSymbolOrImage(ctx, cx, cy, size, customW, customH) {
+      const boxW = customW || size;
+      const boxH = customH || size;
+      if (state.uploadedImg) {
+        ctx.save();
+        if (state.logoShape === 'round') {
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.min(boxW, boxH) * 0.48, 0, Math.PI * 2);
+          ctx.clip();
+        } else if (state.logoShape === 'square') {
+          const side = Math.min(boxW, boxH) * 0.94;
+          roundRect(ctx, cx - side / 2, cy - side / 2, side, side, side * 0.14);
+          ctx.clip();
+        } else {
+          roundRect(ctx, cx - boxW * 0.48, cy - boxH * 0.46, boxW * 0.96, boxH * 0.92, 16);
+          ctx.clip();
+        }
+        drawImageContain(ctx, state.uploadedImg, cx, cy, boxW * 0.92, boxH * 0.92);
+        ctx.restore();
+      } else {
+        drawDefaultEmblemSymbol(ctx, cx, cy, Math.min(boxW, boxH) * 0.9, state.primary, state.secondary, state.accent);
+      }
+    }
+
+    // 1. Renderizar Logo Original adaptável a Redondo, Quadrado e Retangular
+    function drawLogoOntoCanvas(canvas, transparentBg = false) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2, cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      const goldGrad = ctx.createLinearGradient(0, 0, w, h);
+      goldGrad.addColorStop(0, state.secondary);
+      goldGrad.addColorStop(0.5, '#FFF0A8');
+      goldGrad.addColorStop(1, state.secondary);
+
+      const traceFramePath = (inset = 0) => {
+        if (state.logoShape === 'round') {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 360 - inset, 0, Math.PI * 2);
+        } else if (state.logoShape === 'square') {
+          const side = 680 - inset * 2;
+          roundRect(ctx, cx - side / 2, cy - side / 2, side, side, Math.max(24, 68 - inset));
+        } else {
+          const rw = 740 - inset * 2;
+          const rh = 440 - inset * 2;
+          roundRect(ctx, cx - rw / 2, cy - rh / 2, rw, rh, Math.max(20, 48 - inset));
+        }
+      };
+
+      if (!transparentBg) {
+        traceFramePath(0);
+        ctx.fillStyle = state.primary;
+        ctx.fill();
+      }
+
+      // Borda externa metálica dourada
+      traceFramePath(0);
+      ctx.lineWidth = 20;
+      ctx.strokeStyle = goldGrad;
+      ctx.stroke();
+
+      // Linha interna ciano
+      traceFramePath(24);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = state.accent;
+      ctx.stroke();
+
+      if (state.uploadedImg) {
+        ctx.save();
+        traceFramePath(30);
+        ctx.clip();
+        if (state.logoShape === 'round') {
+          drawImageContain(ctx, state.uploadedImg, cx, cy, 620, 620);
+        } else if (state.logoShape === 'square') {
+          drawImageContain(ctx, state.uploadedImg, cx, cy, 580, 580);
+        } else {
+          drawImageContain(ctx, state.uploadedImg, cx, cy, 650, 350);
+        }
+        ctx.restore();
+      } else if (state.logoShape === 'rect') {
+        // Emblema lateral + tipografia para modo Retangular
+        drawDefaultEmblemSymbol(ctx, cx - 185, cy, 280, state.primary, state.secondary, state.accent);
+        ctx.fillStyle = state.secondary;
+        ctx.fillRect(cx - 28, cy - 125, 5, 250);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `900 112px "${state.font}", sans-serif`;
+        ctx.fillStyle = state.accent;
+        ctx.fillText(state.name, cx + 165, cy - 22);
+        ctx.fillStyle = goldGrad;
+        ctx.fillText(state.name, cx + 159, cy - 28);
+        ctx.font = `700 18px "${state.font}", sans-serif`;
+        ctx.fillStyle = state.light;
+        ctx.fillText(state.subtitle, cx + 159, cy + 56);
+        if (state.established) {
+          ctx.font = `600 15px "${state.font}", sans-serif`;
+          ctx.fillStyle = state.secondary;
+          ctx.fillText(`• ${state.established} •`, cx + 159, cy + 88);
+        }
+      } else {
+        // Emblema vetorial + Tipografia CBA (Redondo / Quadrado)
+        drawDefaultEmblemSymbol(ctx, cx, cy - 86, 390, state.primary, state.secondary, state.accent);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `900 130px "${state.font}", sans-serif`;
+        ctx.fillStyle = state.accent;
+        ctx.fillText(state.name, cx + 6, cy + 150);
+        ctx.fillStyle = goldGrad;
+        ctx.fillText(state.name, cx, cy + 144);
+
+        ctx.font = `700 22px "${state.font}", sans-serif`;
+        ctx.fillStyle = state.light;
+        ctx.fillText(state.subtitle, cx, cy + 230);
+        if (state.established) {
+          ctx.font = `600 18px "${state.font}", sans-serif`;
+          ctx.fillStyle = state.secondary;
+          ctx.fillText(`• ${state.established} •`, cx, cy + 266);
+        }
+      }
+    }
+
+    function renderLogoCanvas() {
+      drawLogoOntoCanvas(document.getElementById('canvas-logo'), false);
+    }
+
+    // 2. Renderizar Faixa Horizontal (DTF UV 1,3 x 5 cm) - FUNDO TRANSPARENTE
+    function renderBannerCanvas() {
+      const canvas = document.getElementById('canvas-banner');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = 16;
+      const r = 64;
+
+      roundRect(ctx, pad, pad, w - pad * 2, h - pad * 2, r);
+      ctx.fillStyle = state.primary;
+      ctx.fill();
+
+      const goldGrad = ctx.createLinearGradient(0, 0, w, h);
+      goldGrad.addColorStop(0, state.secondary);
+      goldGrad.addColorStop(0.5, '#FBE082');
+      goldGrad.addColorStop(1, state.secondary);
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = goldGrad;
+      ctx.stroke();
+
+      roundRect(ctx, pad + 18, pad + 18, w - (pad + 18) * 2, h - (pad + 18) * 2, r - 14);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = state.accent;
+      ctx.stroke();
+
+      // Para logo retangular, dá mais largura horizontal à área do logo
+      const divX = state.logoShape === 'rect' ? 660 : 510;
+      ctx.fillStyle = state.secondary;
+      ctx.fillRect(divX - 4, 62, 8, h - 124);
+      ctx.fillStyle = state.accent;
+      ctx.fillRect(divX + 6, 62, 4, h - 124);
+
+      const leftCx = (pad + divX) / 2;
+      if (state.logoShape === 'rect') {
+        drawBrandSymbolOrImage(ctx, leftCx, h / 2, 240, divX - pad - 90, h - 110);
+      } else {
+        drawBrandSymbolOrImage(ctx, leftCx, h / 2, 240);
+      }
+
+      const rightCx = (divX + (w - pad)) / 2;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const maxNameSize = state.logoShape === 'rect' ? 150 : 185;
+      const fontSize = state.name.length > 6 ? 120 : maxNameSize;
+      ctx.font = `900 ${fontSize}px "${state.font}", sans-serif`;
+
+      ctx.fillStyle = state.accent;
+      ctx.fillText(state.name, rightCx + 8, h / 2 + 12);
+      ctx.fillStyle = goldGrad;
+      ctx.fillText(state.name, rightCx, h / 2 + 4);
+    }
+
+    // 3. Renderizar Chaveiro Abridor de Garrafa (Preto)
+    function renderKeychainCanvas() {
+      const canvas = document.getElementById('canvas-keychain');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Fundo estúdio escuro elegante
+      const bg = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, 520);
+      bg.addColorStop(0, '#102c38');
+      bg.addColorStop(1, '#041218');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.18);
+
+      // Sombra projetada
+      ctx.shadowColor = 'rgba(0,0,0,0.75)';
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 20;
+
+      // Argola metálica esquerda
+      ctx.beginPath();
+      ctx.arc(-290, 0, 58, 0, Math.PI * 2);
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#9aa8b0';
+      ctx.stroke();
+
+      // Corpo do chaveiro abridor preto fosco
+      roundRect(ctx, -260, -56, 560, 112, 26);
+      const metal = ctx.createLinearGradient(0, -56, 0, 56);
+      metal.addColorStop(0, '#2b2f33');
+      metal.addColorStop(0.5, '#121518');
+      metal.addColorStop(1, '#090b0c');
+      ctx.fillStyle = metal;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.stroke();
+
+      // Recorte do abridor na ponta direita
+      ctx.beginPath();
+      ctx.moveTo(220, 56);
+      ctx.lineTo(295, 56);
+      ctx.quadraticCurveTo(335, 56, 335, 10);
+      ctx.quadraticCurveTo(335, -35, 295, -35);
+      ctx.lineTo(260, -35);
+      ctx.lineTo(260, -5);
+      ctx.lineTo(290, -5);
+      ctx.quadraticCurveTo(305, -5, 305, 15);
+      ctx.quadraticCurveTo(305, 32, 275, 32);
+      ctx.lineTo(220, 32);
+      ctx.closePath();
+      ctx.fillStyle = '#181c1f';
+      ctx.fill();
+
+      // Desenhar a faixa horizontal DTF UV aplicada no cabo
+      const bannerCanvas = document.getElementById('canvas-banner');
+      ctx.drawImage(bannerCanvas, -225, -42, 415, 84);
+
+      // Brilho sutil do verniz UV
+      const gloss = ctx.createLinearGradient(-225, -42, -225, 42);
+      gloss.addColorStop(0, 'rgba(255,255,255,0.18)');
+      gloss.addColorStop(0.45, 'rgba(255,255,255,0)');
+      roundRect(ctx, -220, -39, 405, 78, 16);
+      ctx.fillStyle = gloss;
+      ctx.fill();
+
+      ctx.restore();
+
+      // Legenda inferior
+      ctx.fillStyle = 'rgba(243,239,230,0.6)';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Simulação • Chaveiro Abridor Preto + Adesivo DTF UV (1,3 × 5 cm)', w / 2, h - 28);
+    }
+
+    // Helper: desenhar silhueta de camiseta
+    function drawShirtShape(ctx, x, y, scale, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      ctx.beginPath();
+      ctx.moveTo(-75, -180);
+      // Gola
+      ctx.quadraticCurveTo(0, -135, 75, -180);
+      // Ombro direito e manga
+      ctx.lineTo(155, -150);
+      ctx.lineTo(225, -55);
+      ctx.lineTo(165, -15);
+      ctx.lineTo(125, -65);
+      // Corpo direito
+      ctx.lineTo(125, 220);
+      ctx.quadraticCurveTo(0, 232, -125, 220);
+      // Corpo esquerdo
+      ctx.lineTo(-125, -65);
+      ctx.lineTo(-165, -15);
+      ctx.lineTo(-225, -55);
+      ctx.lineTo(-155, -150);
+      ctx.closePath();
+
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.stroke();
+
+      // Detalhe ciano na gola
+      ctx.beginPath();
+      ctx.moveTo(-75, -180);
+      ctx.quadraticCurveTo(0, -135, 75, -180);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = state.accent;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // 4. Renderizar Camiseta Frente e Costas
+    function renderTshirtCanvas() {
+      const canvas = document.getElementById('canvas-tshirt');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#0a222d');
+      bg.addColorStop(1, '#041219');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const logoCanvas = document.getElementById('canvas-logo');
+
+      // Frente (Esquerda)
+      drawShirtShape(ctx, 320, 325, 1.05, state.primary);
+      // Logo no peito esquerdo
+      ctx.drawImage(logoCanvas, 345, 220, 68, 68);
+      ctx.fillStyle = 'rgba(243,239,230,0.75)';
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FRENTE • PEITO', 320, 620);
+
+      // Costas (Direita)
+      drawShirtShape(ctx, 880, 325, 1.05, state.primary);
+      ctx.fillStyle = state.secondary;
+      ctx.font = `800 26px "${state.font}", sans-serif`;
+      ctx.fillText('TORNEIO OFICIAL • BEACH TENNIS', 880, 215);
+      // Emblema grande nas costas
+      ctx.drawImage(logoCanvas, 765, 235, 230, 230);
+      ctx.fillStyle = state.accent;
+      ctx.font = `700 18px "${state.font}", sans-serif`;
+      ctx.fillText('RESENHA & AREIA', 880, 495);
+
+      ctx.fillStyle = 'rgba(243,239,230,0.75)';
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.fillText('COSTAS • ESTAMPA', 880, 620);
+    }
+
+    // 5. Renderizar Boné 5-Panel
+    function renderCapCanvas() {
+      const canvas = document.getElementById('canvas-cap');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bg = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, 480);
+      bg.addColorStop(0, '#102e3b');
+      bg.addColorStop(1, '#041219');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2, cy = 310;
+
+      // Copa do boné
+      ctx.beginPath();
+      ctx.arc(cx, cy + 20, 175, Math.PI, 0, false);
+      ctx.lineTo(cx + 185, cy + 60);
+      ctx.quadraticCurveTo(cx, cy + 90, cx - 185, cy + 60);
+      ctx.closePath();
+      ctx.fillStyle = state.primary;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.stroke();
+
+      // Aba curva com friso ciano
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 95, 225, 62, 0, 0, Math.PI * 2);
+      ctx.fillStyle = state.primary;
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = state.accent;
+      ctx.stroke();
+
+      // Logo aplicado na frente
+      const logoCanvas = document.getElementById('canvas-logo');
+      ctx.drawImage(logoCanvas, cx - 72, cy - 110, 144, 144);
+
+      ctx.fillStyle = 'rgba(243,239,230,0.65)';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Boné 5-Panel • Emblema frontal bordado', w / 2, h - 32);
+    }
+
+    // 6. Renderizar Copo Térmico (estilo Stanley)
+    function renderCupCanvas() {
+      const canvas = document.getElementById('canvas-cup');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bg = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, 480);
+      bg.addColorStop(0, '#102e3b');
+      bg.addColorStop(1, '#041219');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+
+      // Borda metálica superior
+      roundRect(ctx, cx - 122, 110, 244, 28, 10);
+      ctx.fillStyle = '#c8d1d6';
+      ctx.fill();
+
+      // Corpo cônico do copo
+      ctx.beginPath();
+      ctx.moveTo(cx - 118, 136);
+      ctx.lineTo(cx + 118, 136);
+      ctx.lineTo(cx + 88, 520);
+      ctx.quadraticCurveTo(cx, 535, cx - 88, 520);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(cx - 118, 0, cx + 118, 0);
+      grad.addColorStop(0, '#041822');
+      grad.addColorStop(0.28, state.primary);
+      grad.addColorStop(0.55, '#12495e');
+      grad.addColorStop(0.85, state.primary);
+      grad.addColorStop(1, '#020e14');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.stroke();
+
+      // Logo centralizado no corpo
+      const logoCanvas = document.getElementById('canvas-logo');
+      ctx.drawImage(logoCanvas, cx - 84, 225, 168, 168);
+
+      ctx.fillStyle = 'rgba(243,239,230,0.65)';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Copo Térmico 473ml • Gravação / DTF UV', w / 2, h - 32);
+    }
+
+    // 7. Renderizar Garrafa / Squeeze Esportivo
+    function renderBottleCanvas() {
+      const canvas = document.getElementById('canvas-bottle');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bg = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, 480);
+      bg.addColorStop(0, '#102e3b');
+      bg.addColorStop(1, '#041219');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+
+      // Tampa esportiva
+      roundRect(ctx, cx - 54, 72, 108, 62, 14);
+      ctx.fillStyle = '#181e21';
+      ctx.fill();
+      // Anel ciano
+      ctx.fillStyle = state.accent;
+      ctx.fillRect(cx - 54, 122, 108, 8);
+
+      // Corpo da garrafa
+      roundRect(ctx, cx - 96, 155, 192, 385, 36);
+      const grad = ctx.createLinearGradient(cx - 96, 0, cx + 96, 0);
+      grad.addColorStop(0, '#03151e');
+      grad.addColorStop(0.3, state.primary);
+      grad.addColorStop(0.55, '#134c63');
+      grad.addColorStop(1, '#03151e');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.stroke();
+
+      // Ombros da garrafa
+      ctx.beginPath();
+      ctx.moveTo(cx - 96, 195);
+      ctx.quadraticCurveTo(cx - 92, 134, cx - 50, 130);
+      ctx.lineTo(cx + 50, 130);
+      ctx.quadraticCurveTo(cx + 92, 134, cx + 96, 195);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Logo aplicado na garrafa
+      const logoCanvas = document.getElementById('canvas-logo');
+      ctx.drawImage(logoCanvas, cx - 72, 240, 144, 144);
+
+      // Nome abaixo
+      ctx.fillStyle = state.secondary;
+      ctx.font = `800 32px "${state.font}", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(state.name, cx, 435);
+
+      ctx.fillStyle = 'rgba(243,239,230,0.65)';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillText('Garrafa Térmica Esportiva', w / 2, h - 32);
+    }
+
+    // 8. Atualizar Swatches e Tipografia
+    function renderPaletteAndTypography() {
+      const colors = [
+        { label: 'Primária (Petróleo)', hex: state.primary },
+        { label: 'Secundária (Dourado)', hex: state.secondary },
+        { label: 'Destaque (Ciano)', hex: state.accent },
+        { label: 'Fundo Claro (Areia)', hex: state.light }
+      ];
+
+      el.swatchGrid.innerHTML = colors.map(c => `
+        <button type="button" onclick="copyText('${c.hex.toUpperCase()}', 'Cor ${c.hex.toUpperCase()} copiada!')" class="group text-left bg-petrolDark/80 border border-white/10 hover:border-gold rounded-2xl p-3 transition-all active:scale-95">
+          <div class="w-full h-16 rounded-xl mb-2.5 border border-white/15 shadow-inner" style="background-color: ${c.hex};"></div>
+          <p class="text-[11px] text-sand/70 truncate">${c.label}</p>
+          <p class="text-xs font-mono font-bold text-sand group-hover:text-gold flex items-center justify-between mt-0.5">
+            ${c.hex.toUpperCase()}
+            <i data-lucide="copy" class="w-3 h-3 opacity-60"></i>
+          </p>
+        </button>
+      `).join('');
+
+      el.typoFontLabel.textContent = `Fonte: ${state.font}`;
+      el.typoBrandSample.style.fontFamily = `"${state.font}", sans-serif`;
+      el.typoBrandSample.style.color = state.secondary;
+      el.typoBrandSample.textContent = state.name;
+      el.typoTaglineSample.style.fontFamily = `"${state.font}", sans-serif`;
+      const fullTagline = state.established ? `${state.subtitle} • ${state.established}` : state.subtitle;
+      el.typoTaglineSample.textContent = fullTagline;
+
+      lucide.createIcons();
+    }
+
+    // Renderização geral
+    function renderAll() {
+      el.hexPrimary.textContent = state.primary.toUpperCase();
+      el.hexSecondary.textContent = state.secondary.toUpperCase();
+      el.hexAccent.textContent = state.accent.toUpperCase();
+      el.hexLight.textContent = state.light.toUpperCase();
+
+      updateModeIndicator();
+      syncSessionStorage();
+
+      renderLogoCanvas();
+      renderBannerCanvas();
+      renderKeychainCanvas();
+      renderTshirtCanvas();
+      renderCapCanvas();
+      renderCupCanvas();
+      renderBottleCanvas();
+      renderPaletteAndTypography();
+    }
+    // Helper: carrega imagem via FileReader (melhor compatibilidade com iPhone/iOS Safari)
+    function handleFileUpload(file) {
+      if (!file) return;
+      const name = (file.name || '').toLowerCase();
+      const validExt = /\.(png|jpe?g|svg|webp|gif)$/i.test(name);
+      if (!(file.type && file.type.startsWith('image/')) && !validExt) {
+        showToast('Selecione uma imagem válida (PNG, JPG, SVG ou WEBP).');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target && e.target.result) {
+          loadLogoFromDataUrl(e.target.result, file.name || 'logo.png', true);
+        } else {
+          showToast('Não foi possível ler o arquivo no dispositivo.');
+        }
+      };
+      reader.onerror = () => {
+        showToast('Erro ao carregar a imagem. Tente outro arquivo PNG ou JPG.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Restaurar Padrão Original do GitHub
+    function restoreDefaultBrand() {
+      state.name = DEFAULT_BRAND.name;
+      state.subtitle = DEFAULT_BRAND.subtitle;
+      state.established = DEFAULT_BRAND.established;
+      state.logoShape = DEFAULT_BRAND.logoShape;
+      state.font = DEFAULT_BRAND.font;
+      state.primary = DEFAULT_BRAND.colors.primary;
+      state.secondary = DEFAULT_BRAND.colors.secondary;
+      state.accent = DEFAULT_BRAND.colors.accent;
+      state.light = DEFAULT_BRAND.colors.background;
+      state.logoDataUrl = DEFAULT_BRAND.logoDataUrl;
+      state.logoFileName = null;
+      state.uploadedImg = null;
+
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+
+      syncInputsFromState();
+      document.fonts.load(`800 40px "${state.font}"`).then(renderAll);
+      showToast('Padrão original do GitHub restaurado!');
+    }
+
+    // Botões de Formato do Logo (Redondo / Quadrado / Retangular)
+    el.shapeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.logoShape = btn.dataset.shape;
+        updateShapeButtonsUI();
+        renderAll();
+        const label = state.logoShape === 'round' ? 'Redondo' : state.logoShape === 'square' ? 'Quadrado' : 'Retangular';
+        showToast(`Formato alterado para ${label}.`);
+      });
+    });
+
+    // Listeners de Drag & Drop
+    el.dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.dropzone.classList.add('drop-active');
+    });
+    el.dropzone.addEventListener('dragleave', () => {
+      el.dropzone.classList.remove('drop-active');
+    });
+    el.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove('drop-active');
+      if (e.dataTransfer.files.length) handleFileUpload(e.dataTransfer.files[0]);
+    });
+    el.logoInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleFileUpload(e.target.files[0]);
+    });
+
+    // Remover logo enviado
+    el.removeLogoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      loadLogoFromDataUrl(null, null, false);
+      showToast('Voltando ao emblema padrão do CBA.');
+    });
+
+    // Atualização em tempo real dos campos
+    el.brandName.addEventListener('input', () => { state.name = el.brandName.value.trim() || 'CBA'; renderAll(); });
+    el.brandTagline.addEventListener('input', () => { state.subtitle = el.brandTagline.value.trim(); renderAll(); });
+    el.brandEstablished.addEventListener('input', () => { state.established = el.brandEstablished.value.trim(); renderAll(); });
+    el.fontSelect.addEventListener('change', () => {
+      state.font = el.fontSelect.value;
+      document.fonts.load(`800 40px "${state.font}"`).then(renderAll);
+    });
+    el.colorPrimary.addEventListener('input', () => { state.primary = el.colorPrimary.value; renderAll(); });
+    el.colorSecondary.addEventListener('input', () => { state.secondary = el.colorSecondary.value; renderAll(); });
+    el.colorAccent.addEventListener('input', () => { state.accent = el.colorAccent.value; renderAll(); });
+    el.colorLight.addEventListener('input', () => { state.light = el.colorLight.value; renderAll(); });
+
+    el.persistSessionToggle.addEventListener('change', () => {
+      syncSessionStorage();
+      showToast(el.persistSessionToggle.checked ? 'Edição temporária mantida nesta aba.' : 'F5 voltará ao padrão do GitHub.');
+    });
+
+    el.restoreDefaultBtn.addEventListener('click', restoreDefaultBrand);
+
+    // Exportar Config JSON
+    el.exportJsonBtn.addEventListener('click', () => {
+      const config = {
+        name: state.name,
+        subtitle: state.subtitle,
+        established: state.established,
+        logoShape: state.logoShape,
+        colors: {
+          primary: state.primary,
+          secondary: state.secondary,
+          accent: state.accent,
+          background: state.light
+        },
+        font: state.font,
+        logoDataUrl: state.logoDataUrl
+      };
+      const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'brand-config.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Configuração exportada em brand-config.json!');
+    });
+
+    // Importar Config JSON
+    el.importJsonInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state.name = parsed.name || DEFAULT_BRAND.name;
+          state.subtitle = parsed.subtitle || DEFAULT_BRAND.subtitle;
+          state.established = parsed.established !== undefined ? parsed.established : DEFAULT_BRAND.established;
+          state.logoShape = parsed.logoShape || DEFAULT_BRAND.logoShape;
+          state.font = parsed.font || DEFAULT_BRAND.font;
+          if (parsed.colors) {
+            state.primary = parsed.colors.primary || DEFAULT_BRAND.colors.primary;
+            state.secondary = parsed.colors.secondary || DEFAULT_BRAND.colors.secondary;
+            state.accent = parsed.colors.accent || DEFAULT_BRAND.colors.accent;
+            state.light = parsed.colors.background || DEFAULT_BRAND.colors.background;
+          }
+          if (parsed.logoDataUrl) {
+            loadLogoFromDataUrl(parsed.logoDataUrl, 'logo-importado.png', false);
+          } else {
+            state.logoDataUrl = null;
+            state.uploadedImg = null;
+            syncInputsFromState();
+            renderAll();
+          }
+          showToast('Configuração JSON importada!');
+        } catch (err) {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    el.copyPaletteBtn.addEventListener('click', () => {
+      const hexList = `Paleta ${state.name}: Primária ${state.primary.toUpperCase()} | Dourado ${state.secondary.toUpperCase()} | Destaque ${state.accent.toUpperCase()} | Fundo Claro ${state.light.toUpperCase()}`;
+      copyText(hexList, 'Paleta completa copiada!');
+    });
+
+    el.downloadAllBtn.addEventListener('click', () => {
+      const files = [
+        ['canvas-logo', 'logo-original-fundo.png'],
+        ['canvas-banner', 'faixa-horizontal-dtf-uv.png'],
+        ['canvas-keychain', 'mockup-chaveiro-abridor.png'],
+        ['canvas-tshirt', 'mockup-camiseta-torneio.png'],
+        ['canvas-cap', 'mockup-bone.png'],
+        ['canvas-cup', 'mockup-copo-termico.png'],
+        ['canvas-bottle', 'mockup-garrafa.png']
+      ];
+      files.forEach(([id, name], idx) => {
+        setTimeout(() => downloadCanvas(id, name), idx * 280);
+      });
+      showToast('Iniciando download de todos os PNGs...');
+    });
+
+    // Restaura sessionStorage apenas se o usuário tiver ativado a opção antes
+    function initBrandState() {
+      try {
+        const saved = sessionStorage.getItem(SESSION_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.persist) {
+            el.persistSessionToggle.checked = true;
+            state.name = parsed.name || DEFAULT_BRAND.name;
+            state.subtitle = parsed.subtitle || DEFAULT_BRAND.subtitle;
+            state.established = parsed.established !== undefined ? parsed.established : DEFAULT_BRAND.established;
+            state.logoShape = parsed.logoShape || DEFAULT_BRAND.logoShape;
+            state.font = parsed.font || DEFAULT_BRAND.font;
+            if (parsed.colors) {
+              state.primary = parsed.colors.primary || DEFAULT_BRAND.colors.primary;
+              state.secondary = parsed.colors.secondary || DEFAULT_BRAND.colors.secondary;
+              state.accent = parsed.colors.accent || DEFAULT_BRAND.colors.accent;
+              state.light = parsed.colors.background || DEFAULT_BRAND.colors.background;
+            }
+            if (parsed.logoDataUrl) {
+              loadLogoFromDataUrl(parsed.logoDataUrl, parsed.logoFileName || 'logo-sessao.png', false);
+              return;
+            }
+          }
+        }
+      } catch (err) {}
+
+      syncInputsFromState();
+      renderAll();
+    }
+
+    // Inicializar quando fontes estiverem prontas
+    window.onload = () => {
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(initBrandState);
+      } else {
+        initBrandState();
+      }
+    };
+  </script>
+</body>
+</html>
