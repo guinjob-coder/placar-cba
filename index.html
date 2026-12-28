@@ -867,24 +867,19 @@
           state.ordinal = remote.ordinal || state.ordinal;
           state.date = remote.date || state.date;
           if (remote.location) state.location = remote.location;
-          if (Array.isArray(remote.locationHistory) && remote.locationHistory.length > 0) {
-            remote.locationHistory.forEach((loc) => {
-              if (loc && !state.locationHistory.some((l) => l.toLowerCase() === String(loc).toLowerCase())) {
-                state.locationHistory.push(String(loc));
-              }
-            });
+          if (Array.isArray(remote.locationHistory)) {
+            state.locationHistory = [...remote.locationHistory];
+            if (!state.locationHistory.some((l) => l.toLowerCase() === 'casa do ale nunes')) {
+              state.locationHistory.unshift('Casa do Ale Nunes');
+            }
           }
           state.bonus = Number(remote.bonus) || 0;
           state.floatingMode = remote.floatingMode || state.floatingMode;
           if (Array.isArray(remote.roster) && remote.roster.length > 0) state.roster = remote.roster;
           if (Array.isArray(remote.inactivePlayers)) state.inactivePlayers = remote.inactivePlayers;
-          if (remote.guestGenders && typeof remote.guestGenders === 'object') state.guestGenders = { ...state.guestGenders, ...remote.guestGenders };
+          if (remote.guestGenders && typeof remote.guestGenders === 'object') state.guestGenders = remote.guestGenders;
           if (Array.isArray(remote.guestHistory)) {
-            remote.guestHistory.forEach((g) => {
-              if (g && g.name && !state.guestHistory.some((x) => x.name.toLowerCase() === String(g.name).toLowerCase())) {
-                state.guestHistory.push({ name: String(g.name), gender: g.gender === 'F' ? 'F' : 'M' });
-              }
-            });
+            state.guestHistory = [...remote.guestHistory];
           }
           if (Array.isArray(remote.matches) && remote.matches.length > 0) state.matches = remote.matches;
           state.finalScoreA = Number(remote.finalScoreA) || 0;
@@ -1629,6 +1624,9 @@
         renderHeader();
         renderMatches();
         renderRankingAndFinal();
+        renderRoster();
+        renderGuestHistoryList();
+        renderLocationHistoryList();
         updateStickyTop();
       }
 
@@ -1981,6 +1979,7 @@
           }
           saveLocal();
           renderRoster();
+          renderGuestHistoryList();
           renderRankingAndFinal();
           showToast(`🗑️ ${name} excluído dos convidados!`);
           return;
