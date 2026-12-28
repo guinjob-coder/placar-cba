@@ -837,32 +837,10 @@
           setLiveBadge('online');
           if (!remote || typeof remote !== 'object') return;
 
-          let metaChanged = false;
-          if (Array.isArray(remote.locationHistory)) {
-            if (!Array.isArray(state.locationHistory)) state.locationHistory = ['Casa do Ale Nunes'];
-            remote.locationHistory.forEach((loc) => {
-              if (loc && !state.locationHistory.some((l) => l.toLowerCase() === String(loc).toLowerCase())) {
-                state.locationHistory.push(String(loc));
-                metaChanged = true;
-              }
-            });
-          }
-          if (Array.isArray(remote.guestHistory)) {
-            if (!Array.isArray(state.guestHistory)) state.guestHistory = [];
-            remote.guestHistory.forEach((g) => {
-              if (g && g.name && !state.guestHistory.some((x) => x.name.toLowerCase() === String(g.name).toLowerCase())) {
-                state.guestHistory.push({ name: String(g.name), gender: g.gender === 'F' ? 'F' : 'M' });
-                metaChanged = true;
-              }
-            });
-          }
-          if (metaChanged) {
-            saveLocal(false);
-            renderLocationHistoryList();
-            renderGuestHistoryList();
-          }
+          // Só ignora se o estado local for estritamente mais novo que o do servidor
+          if ((remote.lastUpdated || 0) < (state.lastUpdated || 0)) return;
+          if ((remote.lastUpdated || 0) === (state.lastUpdated || 0)) return;
 
-          if ((remote.lastUpdated || 0) <= (state.lastUpdated || 0)) return;
           state.mode = remote.mode || state.mode;
           state.ordinal = remote.ordinal || state.ordinal;
           state.date = remote.date || state.date;
@@ -878,6 +856,7 @@
           if (Array.isArray(remote.roster) && remote.roster.length > 0) state.roster = remote.roster;
           if (Array.isArray(remote.inactivePlayers)) state.inactivePlayers = remote.inactivePlayers;
           if (remote.guestGenders && typeof remote.guestGenders === 'object') state.guestGenders = remote.guestGenders;
+          // Substitui pela lista oficial do servidor (respeita exclusões feitas no outro aparelho)
           if (Array.isArray(remote.guestHistory)) {
             state.guestHistory = [...remote.guestHistory];
           }
