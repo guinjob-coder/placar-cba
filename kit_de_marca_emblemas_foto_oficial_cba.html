@@ -333,7 +333,7 @@
           ctx.strokeStyle = t.inner;
           ctx.stroke();
 
-          // Círculo à esquerda com apenas as Raquetes + Taça (sem repetir "CBA")
+          // Círculo à esquerda: só a taça, as raquetes e a bolinha (mesmo recorte do item 7 - Emblema Clean)
           const icx = 248, icy = h / 2, ir = 148;
           ctx.save();
           ctx.beginPath();
@@ -342,36 +342,27 @@
           ctx.clip();
 
           if (loadedImg) {
-            // Fundo limpo para não sobrar nenhum pedaço de letra abaixo
             ctx.fillStyle = t.bg;
             ctx.fillRect(icx - ir, icy - ir, ir * 2, ir * 2);
 
             const iw = loadedImg.width;
             const ih = loadedImg.height;
-            // Recorte só das raquetes + taça inteira (começando abaixo do aro superior da foto)
-            const topSrcX = iw * 0.14;
-            const topSrcY = ih * 0.135;
-            const topSrcW = iw * 0.72;
-            const topSrcH = ih * 0.485;
-            ctx.drawImage(
-              loadedImg,
-              topSrcX, topSrcY, topSrcW, topSrcH,
-              icx - ir * 0.90, icy - ir * 0.82, ir * 1.80, ir * 1.21
-            );
-
-            // Risco metálico com a bolinha de Beach Tennis limpo e sem letras cortadas
-            drawBallDivider(ctx, icx, icy + ir * 0.56, ir * 0.62, 16, t);
+            const srcX = iw * 0.11;
+            const srcY = ih * 0.085;
+            const srcW = iw * 0.78;
+            const srcH = ih * 0.725;
+            ctx.drawImage(loadedImg, srcX, srcY, srcW, srcH, icx - ir, icy - ir, ir * 2, ir * 2);
           } else {
             ctx.fillStyle = '#071b2e';
             ctx.fillRect(icx - ir, icy - ir, ir * 2, ir * 2);
             ctx.fillStyle = '#fbbf24';
-            ctx.font = '900 42px Inter, Arial, sans-serif';
+            ctx.font = '900 44px Inter, Arial, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('CBA', icx, icy - 10);
+            ctx.fillText('CBA', icx, icy + 42);
             ctx.fillStyle = '#67e8f9';
-            ctx.font = '700 14px Inter, Arial, sans-serif';
-            ctx.fillText('Clean', icx, icy + 24);
+            ctx.font = '700 18px Inter, Arial, sans-serif';
+            ctx.fillText('Taça + Raquetes', icx, icy - 28);
           }
           ctx.restore();
 
@@ -390,48 +381,78 @@
           ctx.strokeStyle = t.inner;
           ctx.stroke();
 
-          // Bloco de texto à direita
+          // Bloco de texto à direita: só "CBA" + "EST. 2023"
           const tx = 890;
-          const cbaText = 'CBA';
-          ctx.save();
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'alphabetic';
-          ctx.font = '800 168px Inter, Arial, sans-serif';
-          if ('letterSpacing' in ctx) ctx.letterSpacing = '10px';
+          if (loadedImg) {
+            const iw = loadedImg.width;
+            const ih = loadedImg.height;
+            // Recorta o "CBA" metálico inteiro sem pegar a base da taça em cima nem a linha/frase embaixo
+            const cbaSrcX = Math.floor(iw * 0.245);
+            const cbaSrcY = Math.floor(ih * 0.606);
+            const cbaSrcW = Math.floor(iw * 0.51);
+            const cbaSrcH = Math.floor(ih * 0.112);
 
-          // Sombra 3D turquesa/ciano (igual ao logo oficial)
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-          ctx.fillText(cbaText, tx + 6, 236);
-          ctx.fillStyle = t.inner;
-          ctx.fillText(cbaText, tx + 4, 232);
+            // Remove suavemente o fundo escuro do recorte e qualquer sujeira nas bordas
+            const off = document.createElement('canvas');
+            off.width = cbaSrcW;
+            off.height = cbaSrcH;
+            const octx = off.getContext('2d');
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = 'high';
+            octx.drawImage(loadedImg, cbaSrcX, cbaSrcY, cbaSrcW, cbaSrcH, 0, 0, cbaSrcW, cbaSrcH);
+            const imgData = octx.getImageData(0, 0, cbaSrcW, cbaSrcH);
+            const d = imgData.data;
+            for (let y = 0; y < cbaSrcH; y++) {
+              for (let x = 0; x < cbaSrcW; x++) {
+                const i = (y * cbaSrcW + x) * 4;
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                // Limpa apenas o pontinho amarelo residual no canto extremo inferior esquerdo
+                if ((y > cbaSrcH * 0.91 && x < cbaSrcW * 0.14) || y > cbaSrcH * 0.97 || y < cbaSrcH * 0.02) {
+                  d[i + 3] = 0;
+                  continue;
+                }
+                // Fundo azul-petróleo escuro do logo oficial vira transparente
+                if (lum < 48 && b >= r - 8) {
+                  d[i + 3] = 0;
+                } else if (lum < 72 && b >= r - 4) {
+                  d[i + 3] = Math.round(((lum - 48) / 24) * 255);
+                }
+              }
+            }
+            octx.putImageData(imgData, 0, 0);
 
-          // Contorno sutil desenhado ATRÁS do preenchimento (evita risco interno na letra A no iOS/Safari)
-          ctx.lineWidth = 4;
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-          ctx.strokeText(cbaText, tx, 228);
-
-          // Degradê metálico vertical + brilho interno
-          const cbaGrad = ctx.createLinearGradient(tx, 100, tx, 235);
-          cbaGrad.addColorStop(0, '#fff7cc');
-          cbaGrad.addColorStop(0.32, t.c1);
-          cbaGrad.addColorStop(0.68, t.c2);
-          cbaGrad.addColorStop(1, t.c3);
-          ctx.fillStyle = cbaGrad;
-          ctx.fillText(cbaText, tx, 228);
-          ctx.restore();
+            const destW = 550;
+            const destH = destW * (cbaSrcH / cbaSrcW);
+            ctx.drawImage(off, tx - destW / 2, 134, destW, destH);
+          } else {
+            const cbaText = 'CBA';
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            ctx.font = '800 168px Inter, Arial, sans-serif';
+            if ('letterSpacing' in ctx) ctx.letterSpacing = '10px';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.fillText(cbaText, tx + 6, 256);
+            ctx.fillStyle = t.inner;
+            ctx.fillText(cbaText, tx + 4, 252);
+            const cbaGrad = ctx.createLinearGradient(tx, 120, tx, 255);
+            cbaGrad.addColorStop(0, '#fff7cc');
+            cbaGrad.addColorStop(0.32, t.c1);
+            cbaGrad.addColorStop(0.68, t.c2);
+            cbaGrad.addColorStop(1, t.c3);
+            ctx.fillStyle = cbaGrad;
+            ctx.fillText(cbaText, tx, 248);
+            ctx.restore();
+          }
 
           ctx.textAlign = 'center';
           ctx.textBaseline = 'alphabetic';
           if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
-          ctx.fillStyle = t.sub;
-          ctx.font = '700 30px Inter, Arial, sans-serif';
-          ctx.fillText('CLUBE DO BEACH E DO ÁLCOOL', tx, 294);
-
           ctx.fillStyle = t.text;
-          ctx.font = '700 26px Inter, Arial, sans-serif';
-          ctx.fillText('• EST. 2023 •', tx, 350);
+          ctx.font = '700 32px Inter, Arial, sans-serif';
+          ctx.fillText('• EST. 2023 •', tx, 336);
         }
       },
       {
@@ -602,12 +623,18 @@
         wrap.className = 'checker rounded-2xl p-4 flex items-center justify-center border border-white/10 min-h-[220px]';
 
         const canvas = document.createElement('canvas');
-        canvas.width = v.w;
-        canvas.height = v.h;
+        const exportScale = 2;
+        canvas.width = v.w * exportScale;
+        canvas.height = v.h * exportScale;
         canvas.className = 'w-full max-w-[230px] h-auto block';
         const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, v.w, v.h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.scale(exportScale, exportScale);
         v.draw(ctx, v.w, v.h, t);
+        ctx.restore();
         wrap.appendChild(canvas);
 
         const btn = document.createElement('button');
